@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Relevo · maqueta (datos inventados)</title>
+<title>Relevo · maqueta v1 (datos inventados)</title>
 <style>
 :root{
   --bg:#0f1115;--card:#181b22;--card2:#1f232c;--line:#2a2f3a;--tx:#e9ecf2;--mut:#8b93a3;
-  --acc:#5b8cff;--ok:#2fbf71;--warn:#f0a83a;--bad:#ef5350;--vio:#a879ff;
+  --acc:#5b8cff;--ok:#2fbf71;--warn:#f0a83a;--bad:#ef5350;--vio:#a879ff;--cyan:#3ec7c7;
   --r:14px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -17,110 +17,128 @@ button{font:inherit;color:inherit;cursor:pointer}
 .app{max-width:440px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--bg)}
 @media(min-width:700px){body{padding:24px 0}.app{height:860px;border:1px solid var(--line);border-radius:28px;box-shadow:0 20px 60px #0008}}
 .demo{background:#3a2a05;color:#ffd27a;font-size:12px;text-align:center;padding:5px 8px}
-header{padding:14px 16px 8px;display:flex;align-items:center;gap:10px}
-header h1{font-size:18px;margin:0;flex:1}
-header small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+header{padding:12px 16px 6px;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;flex:1;line-height:1.2}
+header small{display:block;color:var(--mut);font-weight:400;font-size:12px;margin-top:2px}
 .lock{font-size:11px;color:var(--ok);border:1px solid #2fbf7155;border-radius:99px;padding:3px 8px;white-space:nowrap}
 .role{display:flex;margin:0 16px 8px;background:var(--card);border-radius:99px;padding:3px}
-.role button{flex:1;border:0;background:none;padding:7px;border-radius:99px;color:var(--mut);font-size:13px}
+.role button{flex:1;border:0;background:none;padding:7px 4px;border-radius:99px;color:var(--mut);font-size:12.5px}
 .role button.on{background:var(--acc);color:#fff}
-main{flex:1;overflow:auto;padding:4px 16px 96px}
-.chips{display:flex;gap:8px;margin:6px 0 12px}
-.chip{flex:1;background:var(--card);border-radius:12px;padding:8px 10px}
-.chip b{font-size:20px;display:block}
-.chip span{font-size:11px;color:var(--mut)}
-.chip.bad b{color:var(--bad)}.chip.warn b{color:var(--warn)}.chip.ok b{color:var(--ok)}
-.bed{background:var(--card);border-radius:var(--r);padding:11px 12px;margin-bottom:8px;display:flex;gap:11px;align-items:center;border-left:4px solid var(--ok)}
-.bed .n{font-weight:700;font-size:17px;min-width:38px}
+main{flex:1;overflow:auto;padding:4px 16px 110px}
+.chips{display:flex;gap:6px;margin:6px 0 10px}
+.chip{flex:1;background:var(--card);border-radius:12px;padding:7px 8px;min-width:0}
+.chip b{font-size:19px;display:block}
+.chip span{font-size:10.5px;color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.bad b{color:var(--bad)}.chip.warn b{color:var(--warn)}.chip.ok b{color:var(--ok)}.chip.cy b{color:var(--cyan)}.chip.vio b{color:var(--vio)}
+.filt{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px}
+.filt button{border:1px solid var(--line);background:none;border-radius:99px;padding:4px 11px;font-size:12.5px;white-space:nowrap;color:var(--mut)}
+.filt button.on{background:var(--card2);color:var(--tx);border-color:#4a5262}
+.bed{background:var(--card);border-radius:var(--r);padding:10px 12px;margin-bottom:7px;display:flex;gap:10px;align-items:center;border-left:4px solid var(--ok)}
+.bed .n{font-weight:700;font-size:15px;min-width:44px}
 .bed .i{flex:1;min-width:0}
-.bed .i div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bed .i>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bed .meta{color:var(--mut);font-size:12px}
-.bed .cnt{font-size:12px;text-align:right;white-space:nowrap}
-.pill{display:inline-block;font-size:11px;padding:2px 7px;border-radius:99px;background:var(--card2);color:var(--mut)}
+.bed .tags{margin-top:3px;white-space:normal!important}
+.bed .cnt{font-size:12px;text-align:right;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.pill{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:99px;background:var(--card2);color:var(--mut);margin:1px 2px 1px 0}
 .pill.bad{background:#ef535026;color:#ff8a87}.pill.warn{background:#f0a83a26;color:#ffc46b}.pill.acc{background:#5b8cff26;color:#9db8ff}
-.st-estable{border-left-color:var(--ok)}.st-vigilancia{border-left-color:var(--warn)}.st-grave{border-left-color:var(--bad)}.st-postqx{border-left-color:var(--vio)}.st-alta{border-left-color:var(--acc)}
-h2{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 8px}
-.task{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:7px;display:flex;gap:10px;align-items:flex-start}
-.task .ck{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:none;margin-top:1px;display:grid;place-items:center;background:none}
+.pill.vio{background:#a879ff26;color:#c9a8ff}.pill.ok{background:#2fbf7126;color:#6be39f}.pill.cy{background:#3ec7c726;color:#7fe0e0}
+.sev-bad{border-left-color:var(--bad)}.sev-warn{border-left-color:var(--warn)}.sev-vio{border-left-color:var(--vio)}.sev-acc{border-left-color:var(--acc)}.sev-ok{border-left-color:var(--ok)}
+h2{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 7px;display:flex;justify-content:space-between}
+h2.red{color:#ff8a87}
+.task{background:var(--card);border-radius:12px;padding:9px 11px;margin-bottom:6px;display:flex;gap:10px;align-items:flex-start}
+.task .ck{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);flex:none;margin-top:1px;display:grid;place-items:center;background:none;font-size:13px;padding:0}
 .task.done{opacity:.45}.task.done .t{text-decoration:line-through}
 .task.done .ck{background:var(--ok);border-color:var(--ok)}
+.task .ck.fase-tomado{border-color:var(--cyan);color:var(--cyan)}
 .task .t{font-weight:600}
 .task .s{font-size:12px;color:var(--mut)}
 .task.late{box-shadow:inset 3px 0 0 var(--bad)}
-.quick{position:absolute;left:0;right:0;bottom:62px;padding:8px 12px;background:linear-gradient(transparent,var(--bg) 30%)}
+.task.wait{box-shadow:inset 3px 0 0 var(--vio)}
+.quick{position:absolute;left:0;right:0;bottom:58px;padding:8px 12px 4px;background:linear-gradient(transparent,var(--bg) 30%)}
 .quick form{display:flex;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:6px}
-.quick input{flex:1;background:none;border:0;color:var(--tx);font:inherit;padding:6px 8px;outline:none}
+.quick input{flex:1;min-width:0;background:none;border:0;color:var(--tx);font:inherit;padding:6px 8px;outline:none}
 .quick button{border:0;background:var(--acc);color:#fff;border-radius:10px;padding:6px 14px;font-weight:700}
-.hint{font-size:11px;color:var(--mut);padding:4px 6px 0}
+.hint{font-size:11px;color:var(--mut);padding:3px 6px 0}
 nav{position:absolute;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;background:none;padding:9px 2px 10px;font-size:11px;color:var(--mut)}
-nav button i{display:block;font-style:normal;font-size:19px}
+nav button{flex:1;border:0;background:none;padding:8px 2px 9px;font-size:11px;color:var(--mut);position:relative}
+nav button i{display:block;font-style:normal;font-size:18px}
 nav button.on{color:var(--acc)}
+nav .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:99px;font-size:10px;padding:0 5px;font-weight:700}
 .sheet{position:absolute;inset:0;background:#000a;display:none;align-items:flex-end;z-index:5}
 .sheet.on{display:flex}
-.sheet .box{background:var(--card);width:100%;border-radius:20px 20px 0 0;padding:16px;max-height:88%;overflow:auto}
+.sheet .box{background:var(--card);width:100%;border-radius:20px 20px 0 0;padding:16px;max-height:90%;overflow:auto}
 .sheet .x{float:right;border:0;background:var(--card2);border-radius:99px;width:32px;height:32px}
 .btn{border:0;background:var(--acc);color:#fff;border-radius:12px;padding:11px 14px;font-weight:700;width:100%;margin-top:8px}
 .btn.sec{background:var(--card2);color:var(--tx)}
-.row{display:flex;gap:8px}
-.row>*{flex:1}
 pre{background:#0b0d11;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px;white-space:pre-wrap;margin:8px 0}
+textarea{width:100%;min-height:150px;background:#0b0d11;border:1px solid var(--line);border-radius:12px;color:var(--tx);font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:10px;resize:vertical}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .seg button{border:1px solid var(--line);background:none;border-radius:99px;padding:5px 11px;font-size:13px}
 .seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.qr{width:190px;height:190px;margin:14px auto;background:#fff;padding:10px;border-radius:12px}
+.qr{width:190px;height:190px;margin:14px auto;background:#fff;padding:10px;border-radius:12px;display:block}
 .center{text-align:center}
-.mem{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:7px}
-.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.mem{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:9px 12px;margin-bottom:6px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
 .bar{height:6px;background:var(--card2);border-radius:9px;overflow:hidden;margin-top:5px}
 .bar i{display:block;height:100%;background:var(--acc)}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.cell{background:var(--card);border-radius:10px;padding:7px 4px;text-align:center;font-size:12px;border-top:3px solid var(--ok)}
-.cell b{display:block;font-size:15px}
-table.paper{width:100%;border-collapse:collapse;background:#fff;color:#111;font-size:10.5px}
-table.paper th,table.paper td{border:1px solid #999;padding:4px;vertical-align:top;text-align:left}
-table.paper th{background:#eee}
-.papwrap{background:#fff;color:#111;border-radius:10px;padding:10px;overflow:auto}
-.papwrap h3{margin:0 0 4px;font-size:13px}
-.toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:var(--ok);color:#04220f;font-weight:700;padding:8px 14px;border-radius:99px;font-size:13px;display:none;z-index:9;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.cell{background:var(--card);border-radius:9px;padding:6px 2px;text-align:center;font-size:11px;border-top:3px solid var(--ok)}
+.cell b{display:block;font-size:13px}
+.assign{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.assign button{border:1px solid var(--line);background:var(--card2);border-radius:99px;padding:3px 9px;font-size:12px}
+.paper{background:#fff;color:#111;border-radius:10px;padding:14px 14px 10px;font:12px/1.5 "Segoe Print","Comic Sans MS","Bradley Hand",cursive}
+.paper h3{margin:0 0 2px;font-size:15px;text-align:center;font-family:inherit}
+.paper .dt{text-align:center;font-size:11px;margin-bottom:8px;color:#444}
+.paper .area{font-weight:700;text-decoration:underline;margin:8px 0 2px;break-after:avoid}
+.paper .cols{columns:2;column-gap:16px;column-rule:1px solid #ccc}
+.paper .ln{break-inside:avoid;margin-bottom:4px}
+.paper .ln b{font-family:system-ui,sans-serif}
+.paper .x{text-decoration:line-through;color:#888}
+.toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:var(--ok);color:#04220f;font-weight:700;padding:8px 14px;border-radius:99px;font-size:13px;display:none;z-index:9;max-width:92%;text-align:center}
 .note{font-size:12px;color:var(--mut);margin:6px 0}
+.legend{font-size:11.5px;color:var(--mut);background:var(--card);border-radius:12px;padding:8px 10px;margin:4px 0 10px}
 @media print{
   body{background:#fff;padding:0}.app{border:0;box-shadow:none;max-width:none;height:auto;overflow:visible}
   .demo,header,.role,nav,.quick,.noprint{display:none!important}
   main{padding:0;overflow:visible}
-  .papwrap{padding:0}
+  .paper{padding:0;border-radius:0;font-size:11px}
 }
 </style>
 </head>
 <body>
 <div class="app" id="app">
-  <div class="demo">MAQUETA · pacientes inventados · nombre «Relevo» tentativo</div>
+  <div class="demo">MAQUETA v1 · pacientes inventados · «Relevo» es nombre de trabajo</div>
   <header>
-    <h1>Medicina Interna · Piso 3<small id="sub">Guardia A · hoy</small></h1>
+    <h1>Cirugía General · Piso 3<small id="sub"></small></h1>
     <span class="lock" title="En la versión real los datos se cifran en el teléfono">🔒 cifrado aquí</span>
   </header>
   <div class="role">
     <button data-role="res" class="on">Residente / interno</button>
+    <button data-role="jefe">Jefe de guardia</button>
     <button data-role="ads">Adscrito</button>
   </div>
   <div class="toast" id="toast"></div>
   <main id="main"></main>
   <div class="quick" id="quick">
-    <form id="qf"><input id="qi" placeholder="12 bh qs 14:00 !" autocomplete="off"><button>+</button></form>
-    <div class="hint">Escribe cama + pendiente (+ hora, «!» = urgente). Ej: <b>4 usg renal 09:00</b></div>
+    <form id="qf"><input id="qi" placeholder="305 bh qs tp 14:00 *" autocomplete="off"><button>+</button></form>
+    <div class="hint">Cama + pendiente (+ hora, <b>*</b> o <b>!</b> = urgente). <b>esp</b> = esperando a otro servicio. Ej: <b>U2 esp valoración nefro</b></div>
   </div>
   <nav id="nav"></nav>
   <div class="sheet" id="sheet"><div class="box" id="sbox"></div></div>
 </div>
 
 <script>
-// ---------- Datos inventados ----------
+// ---------------- Datos inventados ----------------
 const now=new Date();
-const at=(h,m=0,dDay=0)=>{const d=new Date(now);d.setDate(d.getDate()+dDay);d.setHours(h,m,0,0);return d};
 const rel=(min)=>new Date(now.getTime()+min*60000);
+const at=(h,m=0,dDay=0)=>{const d=new Date(now);d.setDate(d.getDate()+dDay);d.setHours(h,m,0,0);return d};
+const REVISAR_MIN=120; // tiempo para revisar un resultado una vez tomado el estudio
+const AREAS=['Piso','UTI','UTIM','Periféricas'];
 const team=[
  {id:'ADS',nom:'Dr. Adscrito',rol:'Adscrito',c:'#a879ff'},
- {id:'R3',nom:'Ana R.',rol:'R3',c:'#5b8cff'},
+ {id:'R4',nom:'Jorge B.',rol:'R4',c:'#e0c341',jefeRes:true},
+ {id:'R3',nom:'Ana R.',rol:'R3',c:'#5b8cff',jefe:true},
  {id:'R2',nom:'Luis M.',rol:'R2',c:'#2fbf71'},
  {id:'R1a',nom:'Sofía P.',rol:'R1',c:'#f0a83a'},
  {id:'R1b',nom:'Diego V.',rol:'R1',c:'#ef5350'},
@@ -128,169 +146,251 @@ const team=[
  {id:'MIP2',nom:'Iván L.',rol:'MIP',c:'#e06bb8'},
  {id:'MIP3',nom:'Mariana G.',rol:'MIP',c:'#9bc53d'},
  {id:'MIP4',nom:'Pablo S.',rol:'MIP',c:'#c08457'},
- {id:'MIP5',nom:'Fer A.',rol:'MIP',c:'#7f8cff'},
 ];
-const me='R1a';
+const me='R1a', jefe='R3';
+const TAGS=['Ingreso','Vigilancia','Grave','Qx hoy','Mañana Qx · cruzar','PostQx','Material','Alta','Estable'];
+const tagCls={Grave:'bad',Vigilancia:'warn','Qx hoy':'vio','Mañana Qx · cruzar':'vio',PostQx:'vio',Material:'cy',Alta:'acc',Ingreso:'ok',Estable:''};
 let beds=[
- {n:'301',ini:'A.G.S.',ed:72,sx:'M',dx:'ERC KDIGO 5, sobrecarga hídrica',dia:10,st:'grave',resp:'R1a'},
- {n:'302',ini:'M.L.R.',ed:58,sx:'F',dx:'Neumonía adquirida en la comunidad',dia:3,st:'vigilancia',resp:'MIP1'},
- {n:'303',ini:'J.C.P.',ed:45,sx:'M',dx:'CAD resuelta, DM2',dia:2,st:'estable',resp:'MIP2'},
- {n:'304',ini:'R.H.T.',ed:81,sx:'F',dx:'IC descompensada FEVI 30%',dia:5,st:'vigilancia',resp:'R1b'},
- {n:'305',ini:'L.F.M.',ed:36,sx:'M',dx:'Post-LAPE día 1',dia:1,st:'postqx',resp:'R2'},
- {n:'306',ini:'E.S.V.',ed:67,sx:'F',dx:'Celulitis MPI',dia:6,st:'alta',resp:'MIP3'},
- {n:'307',ini:'P.R.O.',ed:29,sx:'M',dx:'Pancreatitis biliar leve',dia:4,st:'estable',resp:'MIP4'},
- {n:'308',ini:'C.D.A.',ed:74,sx:'F',dx:'EVC isquémico, disfagia',dia:8,st:'vigilancia',resp:'R1a'},
- {n:'309',ini:'G.N.B.',ed:53,sx:'M',dx:'Cirrosis Child B, HTDA',dia:2,st:'grave',resp:'R3'},
- {n:'310',ini:'V.Q.L.',ed:62,sx:'F',dx:'Pielonefritis, urosepsis',dia:3,st:'estable',resp:'MIP5'},
+ {n:'301',area:'Piso',ini:'A.G.S.',ed:72,sx:'M',dx:'Colecistitis aguda litiásica',dia:3,tags:['Qx hoy','Material'],resp:'R1a'},
+ {n:'302',area:'Piso',ini:'M.L.R.',ed:58,sx:'F',dx:'Hernia inguinal encarcelada',dia:1,tags:['PostQx'],resp:'MIP1'},
+ {n:'303',area:'Piso',ini:'J.C.P.',ed:45,sx:'M',dx:'Apendicitis complicada, post-LAPE',dia:2,tags:['PostQx','Vigilancia'],resp:'MIP2'},
+ {n:'304',area:'Piso',ini:'R.H.T.',ed:81,sx:'F',dx:'Oclusión intestinal por bridas',dia:5,tags:['Vigilancia'],resp:'R1b'},
+ {n:'305',area:'Piso',ini:'L.F.M.',ed:36,sx:'M',dx:'Pancreatitis biliar leve',dia:4,tags:['Mañana Qx · cruzar'],resp:'R2'},
+ {n:'306',area:'Piso',ini:'E.S.V.',ed:67,sx:'F',dx:'Pie diabético Wagner 3',dia:9,tags:['Alta'],resp:'MIP3'},
+ {n:'307',area:'Piso',ini:'P.R.O.',ed:29,sx:'M',dx:'Herida por arma blanca, abdomen',dia:2,tags:['Estable'],resp:'MIP4'},
+ {n:'308',area:'Piso',ini:'C.D.A.',ed:74,sx:'F',dx:'Ca de colon, post-hemicolectomía',dia:6,tags:['PostQx'],resp:'R1a'},
+ {n:'309',area:'Piso',ini:'—',ed:0,sx:'',dx:'Ingreso de guardia: abdomen agudo en estudio',dia:0,tags:['Ingreso'],resp:null},
+ {n:'U1',area:'UTI',ini:'G.N.B.',ed:53,sx:'M',dx:'Choque séptico, perforación de colon',dia:2,tags:['Grave'],resp:'R3'},
+ {n:'U2',area:'UTI',ini:'V.Q.L.',ed:62,sx:'F',dx:'Pancreatitis grave, LRA',dia:4,tags:['Grave'],resp:'R2'},
+ {n:'M1',area:'UTIM',ini:'H.T.R.',ed:48,sx:'M',dx:'Post-Whipple día 3',dia:3,tags:['PostQx','Vigilancia'],resp:'R1b'},
+ {n:'Gine 214',area:'Periféricas',ini:'S.M.O.',ed:31,sx:'F',dx:'Interconsulta: absceso de pared',dia:1,tags:['Estable'],resp:'MIP1'},
+ {n:'Trauma 118',area:'Periféricas',ini:'O.P.C.',ed:24,sx:'M',dx:'Trauma abdominal cerrado',dia:1,tags:['Vigilancia'],resp:'R1b'},
 ];
+beds.find(b=>b.n==='U1').resumen=`Antecedentes: DM2, HAS.
+Qx: hemicolectomía izq + colostomía (ayer).
+Labs: Lact 3.1, Leu 18.2, Cr 1.4
+SV (últ. 3): TA 95/60 · 100/62 · 104/66 · FC 112-104
+Glucemias: 182 · 165 · 150
+Gastos: drenaje 120 ml serohemático; estoma funcional
+Balance: +1,200
+Ventilador: AC VT 450 PEEP 8 FiO2 40% · gaso pH 7.32 pCO2 38`;
 let tasks=[
- {id:1,b:'301',t:'Hemodiálisis',when:rel(45),urg:true,who:'R1a',done:false},
- {id:2,b:'301',t:'Control de K post-HD',when:rel(300),urg:false,who:'R1a',done:false},
- {id:3,b:'309',t:'BH control (Hb)',when:rel(-50),urg:true,who:'R3',done:false},
- {id:4,b:'309',t:'Valorar endoscopia con GI',when:rel(90),urg:true,who:'R3',done:false},
- {id:5,b:'302',t:'Recabar hemocultivos',when:rel(-120),urg:false,who:'MIP1',done:false},
- {id:6,b:'304',t:'Balance hídrico de turno',when:rel(180),urg:false,who:'R1b',done:false},
- {id:7,b:'305',t:'Retirar sonda Foley',when:rel(-20),urg:false,who:'R2',done:true},
- {id:8,b:'306',t:'Receta y cita de alta',when:rel(60),urg:false,who:'MIP3',done:false},
- {id:9,b:'308',t:'Prueba de deglución',when:rel(240),urg:false,who:'R1a',done:false},
- {id:10,b:'307',t:'Lipasa y PFH control',when:rel(-200),urg:false,who:'MIP4',done:true},
- {id:11,b:'310',t:'Ajustar antibiótico según cultivo',when:rel(30),urg:false,who:'MIP5',done:false},
- {id:12,b:'304',t:'USG renal',when:at(9,0,1),urg:false,who:'R1b',done:false,next:true},
+ {id:1,b:'301',t:'Nota preQx y consentimiento',tipo:'hacer',when:rel(40),urg:true,who:'R1a'},
+ {id:2,b:'301',t:'TP TPT',tipo:'estudio',fase:'tomado',tomadoAt:rel(-150),when:rel(-180),urg:false,who:'R1a'},
+ {id:3,b:'U1',t:'Gasometría control',tipo:'estudio',fase:'solicitado',when:rel(-30),urg:true,who:'R3'},
+ {id:4,b:'U1',t:'Valoración por Nefrología',tipo:'esperando',when:rel(120),urg:false,who:'R3'},
+ {id:5,b:'302',t:'BH QS',tipo:'estudio',fase:'tomado',tomadoAt:rel(-40),when:rel(-60),urg:false,who:'MIP1'},
+ {id:6,b:'304',t:'Rx abdomen de pie',tipo:'estudio',fase:'solicitado',when:rel(60),urg:false,who:'R1b'},
+ {id:7,b:'305',t:'Cruzar 2 paquetes globulares',tipo:'hacer',when:rel(180),urg:false,who:'R2'},
+ {id:8,b:'306',t:'Alta: cita a CE, combo, Rx control',tipo:'hacer',when:rel(90),urg:false,who:'MIP3'},
+ {id:9,b:'308',t:'Preguntar a Oncología plan de QT',tipo:'esperando',when:rel(240),urg:false,who:'R1a'},
+ {id:10,b:'U2',t:'USG abdominal',tipo:'estudio',fase:'revisado',when:rel(-300),urg:false,who:'R2',done:true},
+ {id:11,b:'309',t:'BH QS ES TP TPT',tipo:'estudio',fase:'solicitado',when:rel(20),urg:true,who:null},
+ {id:12,b:'309',t:'Valoración por MI',tipo:'esperando',when:rel(60),urg:false,who:null},
+ {id:13,b:'M1',t:'Retirar sonda nasogástrica',tipo:'hacer',when:rel(-25),urg:false,who:'R1b'},
+ {id:14,b:'Trauma 118',t:'Hb control',tipo:'estudio',fase:'tomado',tomadoAt:rel(-200),when:rel(-240),urg:true,who:'R1b'},
+ {id:15,b:'Gine 214',t:'Curación de herida',tipo:'hacer',when:at(8,0,1),urg:false,who:'MIP1',next:true},
 ];
-let nextId=100;
-let role='res', tab='censo', handoff={accepted:false,picked:null};
+tasks.forEach(t=>{if(t.done===undefined)t.done=t.tipo==='estudio'?t.fase==='revisado':false});
+let openBed=null, nextId=100, role='res', tab='censo', areaF='Todas', handoff={accepted:false};
 
-// ---------- utilidades ----------
+// ---------------- utilidades ----------------
 const $=s=>document.querySelector(s);
 const fmt=d=>d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit',hour12:true}).replace(/\s?([ap])\.?\s?m\.?/i,(m,a)=>' '+a.toLowerCase()+'m');
-const tm=id=>team.find(x=>x.id===id)||{nom:'?',rol:'',c:'#888'};
-const late=t=>!t.done&&!t.next&&t.when<now;
-const stLbl={estable:'Estable',vigilancia:'Vigilancia',grave:'Grave',postqx:'Postqx',alta:'Alta próxima'};
-function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',1800)}
-function av(id,s=34){const p=tm(id);return `<span class="av" style="width:${s}px;height:${s}px;background:${p.c}33;color:${p.c}">${p.rol==='MIP'?'MIP':p.rol}</span>`}
-function taskHTML(t,showBed=true){
+const tm=id=>team.find(x=>x.id===id)||{nom:'Sin asignar',rol:'—',c:'#888'};
+const bedOf=n=>beds.find(b=>b.n===n);
+const sinRevisar=t=>t.tipo==='estudio'&&t.fase==='tomado'&&now-t.tomadoAt>REVISAR_MIN*60000;
+const late=t=>!t.done&&!t.next&&((t.tipo==='estudio'&&t.fase==='solicitado'&&t.when<now)||(t.tipo!=='estudio'&&t.when<now));
+const alerta=t=>late(t)||sinRevisar(t);
+function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
+function av(id,s=34){const p=tm(id);const l=p.rol==='MIP'?'MIP':p.rol==='—'?'?':p.rol==='Adscrito'?'ADS':p.rol;return `<span class="av" style="width:${s}px;height:${s}px;background:${p.c}33;color:${p.c};font-size:${s<30?10:12}px">${l}</span>`}
+function sev(b){const t=b.tags;if(t.includes('Grave'))return'bad';if(t.includes('Vigilancia'))return'warn';if(t.some(x=>/Qx/.test(x)))return'vio';if(t.includes('Alta'))return'acc';return'ok'}
+function tagsHTML(b){return b.tags.map(x=>`<span class="pill ${tagCls[x]||''}">${x}</span>`).join('')}
+function faseTxt(t){if(t.tipo!=='estudio')return'';
+  if(t.fase==='solicitado')return `<span class="pill">🧪 Solicitado</span>`;
+  if(t.fase==='tomado'){const lim=new Date(t.tomadoAt.getTime()+REVISAR_MIN*60000);return sinRevisar(t)?`<span class="pill bad">🧪 Tomado · ¡resultado sin revisar!</span>`:`<span class="pill cy">🧪 Tomado · revisar a las ${fmt(lim)}</span>`}
+  return `<span class="pill ok">🧪 Revisado</span>`}
+function taskHTML(t,showBed=true,assign=false){
   const p=tm(t.who);
-  const tag=t.next?'<span class="pill acc">Sig. turno</span>':late(t)?'<span class="pill bad">Vencido</span>':t.urg?'<span class="pill warn">Urgente</span>':'';
-  return `<div class="task ${t.done?'done':''} ${late(t)?'late':''}">
-   <button class="ck" data-ck="${t.id}" aria-label="hecho">${t.done?'✓':''}</button>
-   <div style="flex:1"><div class="t">${showBed?`<span style="color:var(--acc)">${t.b}</span> · `:''}${t.t}</div>
-   <div class="s">${fmt(t.when)} · ${p.nom} (${p.rol}) ${tag}</div></div></div>`;
+  const tag=t.next?'<span class="pill acc">Sig. turno</span>':late(t)?(t.tipo==='estudio'?'<span class="pill bad">No tomado</span>':'<span class="pill bad">Vencido</span>'):'';
+  const urg=t.urg?'<span class="pill warn">★ Urgente</span>':'';
+  const wait=t.tipo==='esperando'?'<span class="pill vio">⏳ Esperando</span>':'';
+  const ck=t.tipo==='estudio'?(t.fase==='solicitado'?'':t.fase==='tomado'?'½':'✓'):(t.done?'✓':'');
+  const assignHTML=assign?`<div class="assign">${team.filter(m=>m.id!=='ADS').map(m=>`<button data-asg="${t.id}" data-to="${m.id}">${m.rol} ${m.nom.split(' ')[0]}</button>`).join('')}</div>`:'';
+  return `<div class="task ${t.done?'done':''} ${alerta(t)?'late':t.tipo==='esperando'?'wait':''}">
+   <button class="ck ${t.tipo==='estudio'?'fase-'+t.fase:''}" data-ck="${t.id}" aria-label="avanzar">${ck}</button>
+   <div style="flex:1;min-width:0"><div class="t">${showBed?`<span style="color:var(--acc)">${t.b}</span> · `:''}${t.t}</div>
+   <div class="s">${fmt(t.when)} · ${p.nom}${p.rol!=='—'?` (${p.rol})`:''}</div>
+   <div>${urg}${wait}${faseTxt(t)}${tag}</div>${assignHTML}</div></div>`;
 }
-function counts(list){return{urg:list.filter(t=>t.urg&&!t.done).length,pend:list.filter(t=>!t.done).length,late:list.filter(late).length}}
+function counts(){const open=tasks.filter(t=>!t.done&&!t.next);return{late:open.filter(late).length,sinrev:tasks.filter(sinRevisar).length,wait:open.filter(t=>t.tipo==='esperando').length,pend:open.length,porAsig:open.filter(t=>!t.who).length}}
 
-// ---------- vistas ----------
-const tabsRes=[['censo','🛏️','Censo'],['pend','✅','Pendientes'],['entrega','🔁','Entrega'],['hoja','🖨️','Hoja']];
-const tabsAds=[['panel','📊','Panel'],['censo','🛏️','Censo'],['equipo','👥','Equipo'],['hoja','🖨️','Hoja']];
+// ---------------- vistas ----------------
+const tabsByRole={
+ res:[['censo','🛏️','Censo'],['pend','✅','Pendientes'],['entrega','🔁','Entrega'],['hoja','📝','Hoja']],
+ jefe:[['delegar','🧭','Delegar'],['censo','🛏️','Censo'],['pend','✅','Pendientes'],['hoja','📝','Hoja']],
+ ads:[['panel','📊','Panel'],['censo','🛏️','Censo'],['equipo','👥','Equipo'],['hoja','📝','Hoja']],
+};
 function render(){
-  const tabs=role==='res'?tabsRes:tabsAds;
+  const tabs=tabsByRole[role];
   if(!tabs.find(x=>x[0]===tab))tab=tabs[0][0];
-  $('#nav').innerHTML=tabs.map(([k,i,l])=>`<button data-tab="${k}" class="${k===tab?'on':''}"><i>${i}</i>${l}</button>`).join('');
-  $('#quick').style.display=(tab==='censo'||tab==='pend')?'block':'none';
-  $('#sub').textContent=(role==='res'?`Guardia A · ${tm(me).nom} (${tm(me).rol})`:`Vista de supervisión · ${tm('ADS').nom}`)+' · '+fmt(now);
-  $('#main').innerHTML=({censo:vCenso,pend:vPend,entrega:vEntrega,hoja:vHoja,panel:vPanel,equipo:vEquipo})[tab]();
+  const c=counts();
+  $('#nav').innerHTML=tabs.map(([k,i,l])=>{const b=k==='pend'&&(c.late+c.sinrev)?`<span class="badge">${c.late+c.sinrev}</span>`:k==='delegar'&&c.porAsig?`<span class="badge">${c.porAsig}</span>`:'';return `<button data-tab="${k}" class="${k===tab?'on':''}"><i>${i}</i>${l}${b}</button>`}).join('');
+  $('#quick').style.display=(tab==='censo'||tab==='pend'||tab==='delegar')?'block':'none';
+  const who=role==='res'?`${tm(me).nom} (${tm(me).rol})`:role==='jefe'?`Jefe de guardia: ${tm(jefe).nom} (${tm(jefe).rol})`:`Supervisión · ${tm('ADS').nom}`;
+  $('#sub').textContent=`Guardia B · ${who} · ${fmt(now)}`;
+  $('#main').innerHTML=({censo:vCenso,pend:vPend,entrega:vEntrega,hoja:vHoja,panel:vPanel,equipo:vEquipo,delegar:vDelegar})[tab]();
 }
+function chipsHTML(){const c=counts();
+  return `<div class="chips"><div class="chip bad"><b>${c.late}</b><span>vencidos</span></div><div class="chip cy"><b>${c.sinrev}</b><span>sin revisar</span></div><div class="chip vio"><b>${c.wait}</b><span>esperando</span></div><div class="chip"><b>${c.pend}</b><span>abiertos</span></div></div>`}
+function filtHTML(){return `<div class="filt">${['Todas',...AREAS].map(a=>`<button data-area="${a}" class="${a===areaF?'on':''}">${a}${a!=='Todas'?` · ${beds.filter(b=>b.area===a).length}`:''}</button>`).join('')}</div>`}
+function bedCard(b){const bt=tasks.filter(t=>t.b===b.n&&!t.done);const al=bt.filter(alerta).length;
+  return `<div class="bed sev-${sev(b)}" data-bed="${b.n}"><div class="n">${b.n}</div>
+   <div class="i"><div><b>${b.ini}</b>${b.ed?` · ${b.ed}${b.sx} · día ${b.dia}`:''}</div><div class="meta">${b.dx}</div><div class="tags">${tagsHTML(b)}</div></div>
+   <div class="cnt">${av(b.resp,26)}${al?`<span class="pill bad">⚠ ${al}</span>`:bt.length?`<span class="pill">${bt.length} pend.</span>`:'<span class="pill">—</span>'}</div></div>`}
 function vCenso(){
-  const c=counts(tasks);
-  return `<div class="chips"><div class="chip bad"><b>${c.late}</b><span>vencidos</span></div><div class="chip warn"><b>${c.urg}</b><span>urgentes</span></div><div class="chip"><b>${c.pend}</b><span>pendientes</span></div></div>`+
-  beds.map(b=>{const bt=tasks.filter(t=>t.b===b.n&&!t.done);const l=bt.filter(late).length;
-   return `<div class="bed st-${b.st}" data-bed="${b.n}"><div class="n">${b.n}</div>
-   <div class="i"><div><b>${b.ini}</b> · ${b.ed}${b.sx} · día ${b.dia}</div><div class="meta">${b.dx}</div></div>
-   <div class="cnt">${av(b.resp,26)}<div style="margin-top:3px">${l?`<span class="pill bad">${l} venc.</span>`:bt.length?`<span class="pill">${bt.length} pend.</span>`:'<span class="pill">—</span>'}</div></div></div>`}).join('');
+  const areas=areaF==='Todas'?AREAS:[areaF];
+  return chipsHTML()+filtHTML()+areas.map(a=>{const bs=beds.filter(b=>b.area===a);if(!bs.length)return'';return `<h2><span>${a}</span><span>${bs.length} camas</span></h2>`+bs.map(bedCard).join('')}).join('')+
+  `<p class="note center">En el servicio real: 30 a 60+ camas. Aquí 14 de ejemplo.</p>`;
 }
 function vPend(){
-  const open=tasks.filter(t=>!t.done&&!t.next).sort((a,b)=>(late(b)-late(a))||(b.urg-a.urg)||(a.when-b.when));
-  const next=tasks.filter(t=>!t.done&&t.next), done=tasks.filter(t=>t.done);
-  return `<h2>Esta guardia</h2>${open.map(t=>taskHTML(t)).join('')||'<p class="note">Nada pendiente 🎉</p>'}
-  <h2>Siguiente turno</h2>${next.map(t=>taskHTML(t)).join('')||'<p class="note">—</p>'}
-  <h2>Hechos</h2>${done.map(t=>taskHTML(t)).join('')}`;
+  const open=tasks.filter(t=>!t.done&&!t.next);
+  const sr=tasks.filter(sinRevisar);
+  const main=open.filter(t=>t.tipo!=='esperando'&&!sinRevisar(t)).sort((a,b)=>(alerta(b)-alerta(a))||(b.urg-a.urg)||(a.when-b.when));
+  const wait=open.filter(t=>t.tipo==='esperando');
+  return `<div class="legend">🧪 Los estudios avanzan con cada toque: <b>solicitado → tomado → revisado</b>. Si un resultado no se revisa en ${REVISAR_MIN/60} h, salta en rojo.</div>
+  ${sr.length?`<h2 class="red"><span>🧪 Resultados sin revisar</span><span>${sr.length}</span></h2>${sr.map(t=>taskHTML(t)).join('')}`:''}
+  <h2><span>Esta guardia</span><span>${main.length}</span></h2>${main.map(t=>taskHTML(t)).join('')||'<p class="note">Nada pendiente 🎉</p>'}
+  <h2><span>⏳ Esperando a otros servicios</span><span>${wait.length}</span></h2>${wait.map(t=>taskHTML(t)).join('')||'<p class="note">—</p>'}
+  <h2><span>Siguiente turno</span></h2>${tasks.filter(t=>!t.done&&t.next).map(t=>taskHTML(t)).join('')||'<p class="note">—</p>'}
+  <h2><span>Hechos</span></h2>${tasks.filter(t=>t.done).map(t=>taskHTML(t)).join('')}`;
+}
+function vDelegar(){
+  const pa=tasks.filter(t=>!t.done&&!t.who);
+  const load=team.filter(m=>m.id!=='ADS').map(m=>({m,n:tasks.filter(t=>t.who===m.id&&!t.done).length}));
+  const mx=Math.max(1,...load.map(x=>x.n));
+  return `<p class="note">Todos capturan pendientes; tú los repartes. Lo que entra sin responsable (ingresos, interconsultas nuevas) cae aquí.</p>
+  <h2 class="${pa.length?'red':''}"><span>Por asignar</span><span>${pa.length}</span></h2>${pa.map(t=>taskHTML(t,true,true)).join('')||'<p class="note">Todo asignado 👍</p>'}
+  <h2><span>Carga por persona</span></h2>${load.map(({m,n})=>`<div class="mem" style="padding:7px 10px">${av(m.id,28)}<div style="flex:1"><b style="font-size:13px">${m.nom}</b> <span class="pill">${m.rol}</span><div class="bar"><i style="width:${100*n/mx}%"></i></div></div><b>${n}</b></div>`).join('')}`;
 }
 function vEntrega(){
-  const mine=tasks.filter(t=>!t.done);
+  const open=tasks.filter(t=>!t.done);
+  const sr=tasks.filter(sinRevisar);
   if(handoff.accepted) return `<div class="center" style="padding:30px 0"><div style="font-size:48px">✅</div><h3>Entrega aceptada</h3>
-   <p class="note">Recibió <b>${tm('R1b').nom} (R1)</b> a las ${fmt(new Date())}.<br>${mine.length} pendientes y ${beds.length} camas pasaron a su guardia. Queda registrado quién entregó, quién recibió y a qué hora.</p>
+   <p class="note">Recibió <b>${tm('R1b').nom} (R1)</b> a las ${fmt(new Date())}.<br>${open.length} pendientes, ${sr.length} resultados sin revisar y ${beds.length} camas pasaron a su guardia. Queda registrado quién entregó, quién recibió y a qué hora.</p>
    <button class="btn sec" id="hreset">Reiniciar demo</button></div>`;
-  return `<p class="note">Elige qué entregas. Quien recibe escanea el QR y <b>acepta</b> la entrega: la responsabilidad cambia de manos en el registro, no en el pasillo.</p>
-  <h2>${mine.length} pendientes abiertos</h2>${mine.map(t=>taskHTML(t)).join('')}
+  return `<p class="note">Entregas de las <b>6:00 am</b> y la <b>1:30 pm</b>. Quien recibe escanea el QR y <b>acepta</b>: la responsabilidad cambia de manos en el registro, no de memoria.</p>
+  ${sr.length?`<h2 class="red"><span>🧪 Resultados sin revisar</span><span>${sr.length}</span></h2>${sr.map(t=>taskHTML(t)).join('')}`:''}
+  <h2><span>Pendientes abiertos</span><span>${open.filter(t=>!sinRevisar(t)).length}</span></h2>${open.filter(t=>!sinRevisar(t)).map(t=>taskHTML(t)).join('')}
   <button class="btn" id="genqr">Generar QR de entrega</button>`;
 }
+function lineHTML(b){
+  const bt=tasks.filter(t=>t.b===b.n&&!t.next);
+  const parts=bt.map(t=>{const star=t.urg?'*':'';const txt=t.tipo==='esperando'?`espera ${t.t.replace(/^Valoración por /i,'valoración ')}`:t.t;
+    const box=t.done?'☑':t.tipo==='estudio'&&t.fase==='tomado'?'◐':'☐';
+    return `<span class="${t.done?'x':''}">${star}${txt} ${box}</span>`}).join(', ');
+  const st=b.tags.filter(x=>x!=='Estable').join(', ');
+  return `<div class="ln"><b>${b.n}:</b> ${st?`<u>${st}</u>${parts?' — ':''}`:''}${parts||(st?'':'—')}</div>`;
+}
 function vHoja(){
-  const rows=beds.map(b=>{const bt=tasks.filter(t=>t.b===b.n&&!t.done).map(t=>`☐ ${t.t} (${fmt(t.when)})`).join('<br>');
-    return `<tr><td><b>${b.n}</b></td><td>${b.ini}<br>${b.ed}${b.sx}</td><td>${b.dx}</td><td>${b.dia}</td><td>${stLbl[b.st]}</td><td>${tm(b.resp).rol}</td><td>${bt||''}</td></tr>`}).join('');
-  return `<p class="note noprint">Su hoja de papel de siempre, armada sola cada mañana con lo que capturó el equipo. En la versión real se copia el formato exacto de su servicio.</p>
-  <div class="papwrap"><h3>Censo · Medicina Interna Piso 3 · ${now.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}</h3>
-  <table class="paper"><tr><th>Cama</th><th>Pac.</th><th>Dx</th><th>Día</th><th>Estado</th><th>Resp.</th><th>Pendientes</th></tr>${rows}</table></div>
+  const d=now.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+  return `<p class="note noprint">Su hoja de siempre: una línea por cama con estado y pendientes con casilla, a dos columnas. Se arma sola con lo que captura el equipo y se imprime desde cualquier computadora del hospital. ◐ = estudio tomado, falta revisar el resultado.</p>
+  <div class="paper"><h3>Pase de visita</h3><div class="dt">${d} · Cirugía General · Guardia B</div>
+  <div class="cols">${AREAS.map(a=>{const bs=beds.filter(b=>b.area===a);return bs.length?`<div class="area">${a}</div>`+bs.map(lineHTML).join(''):''}).join('')}</div></div>
   <button class="btn noprint" onclick="window.print()">🖨️ Imprimir</button>`;
 }
 function vPanel(){
-  const c=counts(tasks); const due=tasks.filter(t=>!t.next&&t.when<=now); const acc=due.length?Math.round(100*due.filter(t=>t.done).length/due.length):100;
-  const lateList=tasks.filter(late);
-  return `<div class="chips"><div class="chip bad"><b>${c.late}</b><span>vencidos</span></div><div class="chip warn"><b>${beds.filter(b=>b.st==='grave').length}</b><span>graves</span></div><div class="chip ok"><b>${acc}%</b><span>cumplido</span></div></div>
-  <h2>Mapa del servicio</h2><div class="grid">${beds.map(b=>{const col={estable:'var(--ok)',vigilancia:'var(--warn)',grave:'var(--bad)',postqx:'var(--vio)',alta:'var(--acc)'}[b.st];const l=tasks.filter(t=>t.b===b.n&&late(t)).length;
-    return `<div class="cell" data-bed="${b.n}" style="border-top-color:${col}"><b>${b.n}</b>${tm(b.resp).rol}${l?`<div style="color:var(--bad)">⚠ ${l}</div>`:'<div style="color:var(--mut)">·</div>'}</div>`}).join('')}</div>
-  <h2>Vencidos · requieren atención</h2>${lateList.map(t=>taskHTML(t)).join('')||'<p class="note">Ninguno 👍</p>'}
-  <h2>Última entrega</h2><div class="task"><div style="flex:1"><div class="t">Guardia nocturna → Guardia A</div><div class="s">Entregó Luis M. (R2) · aceptó Ana R. (R3) · 7:05 am · 9 pendientes</div></div><span class="pill" style="background:#2fbf7126;color:#6be39f">Aceptada</span></div>
-  <button class="btn sec" id="asignar">+ Asignar pendiente a alguien</button>`;
+  const c=counts(); const due=tasks.filter(t=>!t.next&&t.when<=now); const acc=due.length?Math.round(100*due.filter(t=>t.done).length/due.length):100;
+  const col={bad:'var(--bad)',warn:'var(--warn)',vio:'var(--vio)',acc:'var(--acc)',ok:'var(--ok)'};
+  return `<div class="chips"><div class="chip bad"><b>${c.late}</b><span>vencidos</span></div><div class="chip cy"><b>${c.sinrev}</b><span>sin revisar</span></div><div class="chip warn"><b>${beds.filter(b=>b.tags.includes('Grave')).length}</b><span>graves</span></div><div class="chip ok"><b>${acc}%</b><span>a tiempo</span></div></div>
+  ${AREAS.map(a=>{const bs=beds.filter(b=>b.area===a);return `<h2><span>${a}</span><span>${bs.length}</span></h2><div class="grid">${bs.map(b=>{const al=tasks.filter(t=>t.b===b.n&&alerta(t)).length;
+    return `<div class="cell" data-bed="${b.n}" style="border-top-color:${col[sev(b)]}"><b>${b.n.replace(/^(Gine|Trauma) /,'')}</b>${tm(b.resp).rol}${al?`<div style="color:var(--bad)">⚠ ${al}</div>`:'<div style="color:var(--mut)">·</div>'}</div>`}).join('')}</div>`}).join('')}
+  <h2 class="red"><span>Requieren atención</span><span>${tasks.filter(alerta).length}</span></h2>${tasks.filter(alerta).map(t=>taskHTML(t)).join('')||'<p class="note">Nada 👍</p>'}
+  <h2><span>Entregas de hoy</span></h2>
+  <div class="task"><div style="flex:1"><div class="t">6:00 am · Guardia A → Guardia B</div><div class="s">Entregó Luis M. (R2) · aceptó Ana R. (R3) · 14 pendientes</div></div><span class="pill ok">Aceptada</span></div>
+  <div class="task"><div style="flex:1"><div class="t">1:30 pm · Servicio → Guardia B</div><div class="s">Pendiente</div></div><span class="pill warn">Por entregar</span></div>`;
 }
 function vEquipo(){
-  return `<p class="note">10 integrantes. Un interno nuevo entra escaneando un QR: sin contraseñas. Al terminar su rotación se le quita el acceso.</p>`+
-  team.filter(p=>p.id!=='ADS').map(p=>{const tt=tasks.filter(t=>t.who===p.id);const d=tt.filter(t=>t.done).length;const l=tt.filter(late).length;const bc=beds.filter(b=>b.resp===p.id).length;
+  return `<p class="note">Los residentes rotan cada mes y los internos cada 2 meses: entran escaneando un QR y salen con un toque. Administran: el adscrito, el jefe de residentes, el residente de mayor jerarquía de la guardia y el encargado de piso.</p>`+
+  team.filter(p=>p.id!=='ADS').map(p=>{const tt=tasks.filter(t=>t.who===p.id);const d=tt.filter(t=>t.done).length;const l=tt.filter(alerta).length;const bc=beds.filter(b=>b.resp===p.id).length;
    const pct=tt.length?Math.round(100*d/tt.length):0;
-   return `<div class="mem">${av(p.id)}<div style="flex:1"><b>${p.nom}</b> <span class="pill">${p.rol}</span>${l?` <span class="pill bad">${l} vencido</span>`:''}
-   <div class="note" style="margin:2px 0 0">${bc} cama(s) · ${d}/${tt.length} pendientes hechos</div><div class="bar"><i style="width:${pct}%"></i></div></div></div>`}).join('')+
+   return `<div class="mem">${av(p.id)}<div style="flex:1"><b>${p.nom}</b> <span class="pill">${p.rol}</span>${p.jefe?' <span class="pill acc">Jefe de guardia</span>':''}${p.jefeRes?' <span class="pill acc">Jefe de residentes</span>':''}${l?` <span class="pill bad">${l} alerta</span>`:''}
+   <div class="note" style="margin:2px 0 0">${bc} cama(s) · ${d}/${tt.length} hechos</div><div class="bar"><i style="width:${pct}%"></i></div></div></div>`}).join('')+
   `<button class="btn sec" id="invite">+ Invitar interno (QR)</button>`;
 }
 
-// ---------- hojas ----------
+// ---------------- hojas ----------------
 function sheet(html){$('#sbox').innerHTML=`<button class="x" id="sx">✕</button>`+html;$('#sheet').classList.add('on')}
-function closeSheet(){$('#sheet').classList.remove('on')}
+function closeSheet(){$('#sheet').classList.remove('on');openBed=null}
 function bedSheet(n){
-  const b=beds.find(x=>x.n===n);const bt=tasks.filter(t=>t.b===n);
-  sheet(`<h3 style="margin:0 0 2px">Cama ${b.n} · ${b.ini}</h3><div class="note">${b.ed} ${b.sx==='M'?'masc.':'fem.'} · día ${b.dia} · ${b.dx}<br>Responsable: ${tm(b.resp).nom} (${tm(b.resp).rol})</div>
-  <h2>Estado</h2><div class="seg" id="stseg">${Object.entries(stLbl).map(([k,v])=>`<button data-st="${k}" class="${b.st===k?'on':''}">${v}</button>`).join('')}</div>
-  <h2>Pendientes</h2>${bt.map(t=>taskHTML(t,false)).join('')||'<p class="note">Sin pendientes</p>'}
-  <h2>Machote de nota</h2><div class="seg" id="mseg"><button data-m="ic" class="on">Interconsulta</button><button data-m="soap">SOAP</button><button data-m="egr">Egreso</button></div>
+  const b=bedOf(n);const bt=tasks.filter(t=>t.b===n);
+  sheet(`<h3 style="margin:0 0 2px">${b.area} · cama ${b.n} · ${b.ini}</h3><div class="note">${b.ed?`${b.ed} ${b.sx==='M'?'masc.':'fem.'} · día ${b.dia} · `:''}${b.dx}<br>Responsable: ${tm(b.resp).nom}${b.resp?` (${tm(b.resp).rol})`:''}</div>
+  <h2><span>Estado (puedes marcar varios)</span></h2><div class="seg">${TAGS.map(k=>`<button data-tag="${k}" class="${b.tags.includes(k)?'on':''}">${k}</button>`).join('')}</div>
+  <h2><span>Pendientes</span></h2>${bt.map(t=>taskHTML(t,false)).join('')||'<p class="note">Sin pendientes</p>'}
+  <h2><span>Resumen para el pase de visita</span></h2>
+  <textarea id="resumen" placeholder="Antecedentes:&#10;Qx (qué se hizo / qué se hará):&#10;Labs:&#10;SV (últ. 3):&#10;Glucemias:&#10;Gastos (drenajes, estoma, uresis):&#10;Balance:&#10;Ventilador / gaso:&#10;EF:">${b.resumen||''}</textarea>
+  <div class="note">Texto libre en la v1. Lo estructurado (SV y glucemias en tabla) vendría después.</div>
+  <h2><span>Machote de nota</span></h2><div class="seg" id="mseg"><button data-m="ic" class="on">Interconsulta</button><button data-m="soap">SOAP</button><button data-m="egr">Egreso</button></div>
   <div id="mout"></div>`);
-  $('#sheet').dataset.bed=n; machote('ic');
+  openBed=n; machote('ic');
 }
 function machote(k){
-  const n=$('#sheet').dataset.bed;const b=beds.find(x=>x.n===n);const p=tasks.filter(t=>t.b===n&&!t.done).map(t=>'- '+t.t).join('\n')||'- Ninguno';
-  const txt={ic:`SOLICITUD DE INTERCONSULTA\nPaciente: ${b.ini} · ${b.ed} ${b.sx} · Día ${b.dia}\nCama: ${b.n}\nServicio solicitado: ___\nDx: ${b.dx}\nSignos vitales: TA ___ FC ___ FR ___ SatO2 ___\nMotivo: ___\nPendientes:\n${p}`,
-   soap:`NOTA DE EVOLUCIÓN (SOAP) · Cama ${b.n}\n${b.ini} · ${b.ed} ${b.sx} · Día ${b.dia}\nS: ___\nO: TA ___ FC ___ FR ___ T ___ SatO2 ___\nA: ${b.dx}. Estado: ${stLbl[b.st]}\nP:\n${p}`,
-   egr:`NOTA DE EGRESO · Cama ${b.n}\n${b.ini} · ${b.ed} ${b.sx} · Días de estancia: ${b.dia}\nDx de ingreso: ${b.dx}\nDx de egreso: ___\nPlan / cita: ___`}[k];
+  const n=openBed;const b=bedOf(n);const p=tasks.filter(t=>t.b===n&&!t.done).map(t=>'- '+t.t).join('\n')||'- Ninguno';
+  const txt={ic:`SOLICITUD DE INTERCONSULTA\nPaciente: ${b.ini} · ${b.ed} ${b.sx} · Día ${b.dia}\nCama: ${b.n} (${b.area})\nServicio solicitado: ___\nDx: ${b.dx}\nSignos vitales: TA ___ FC ___ FR ___ SatO2 ___\nMotivo: ___\nPendientes:\n${p}`,
+   soap:`NOTA DE EVOLUCIÓN (SOAP) · Cama ${b.n}\n${b.ini} · ${b.ed} ${b.sx} · Día ${b.dia}\nS: ___\nO: TA ___ FC ___ FR ___ T ___ SatO2 ___\nA: ${b.dx}. Estado: ${b.tags.join(', ')}\nP:\n${p}`,
+   egr:`NOTA DE EGRESO · Cama ${b.n}\n${b.ini} · ${b.ed} ${b.sx} · Días de estancia: ${b.dia}\nDx de ingreso: ${b.dx}\nDx de egreso: ___\nPlan: cita a CE ___ · combo ___ · Rx ___`}[k];
   $('#mout').innerHTML=`<pre>${txt}</pre><button class="btn sec" id="copy">Copiar para pegar en el sistema del hospital</button>`;
   $('#mout').dataset.txt=txt;
 }
 function fakeQR(){
-  const N=25,c=7;let s='';let seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
+  const N=25;let s='';let seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
   const finder=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#000"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#000"/>`;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const inF=(x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9);if(!inF&&r()>.52)s+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
   return `<svg viewBox="0 0 ${N} ${N}" class="qr" shape-rendering="crispEdges">${s}${finder(0,0)}${finder(N-7,0)}${finder(0,N-7)}</svg>`;
 }
 
-// ---------- captura rápida ----------
+// ---------------- captura rápida ----------------
+const ABREV={bh:'BH',qs:'QS',es:'ES',pfh:'PFH',tp:'TP',tpt:'TPT',ego:'EGO',usg:'USG',tac:'TAC',rx:'Rx',gaso:'Gasometría',ekg:'EKG',hd:'Hemodiálisis',postqx:'postQx',preqx:'preQx',vpo:'VPO',qx:'Qx',mi:'MI',orl:'ORL',ce:'CE',labs:'Labs',hb:'Hb'};
+const ESTUDIOS=new Set(['BH','QS','ES','PFH','TP','TPT','EGO','USG','TAC','Rx','Gasometría','EKG','Labs','Hb','Cultivo','Hemocultivo']);
 function parseQuick(s){
   s=s.trim();if(!s)return null;
-  let m=s.match(/^(\d{1,4}[a-z]?)\s+(.+)$/i);if(!m)return {err:'Empieza con el número de cama'};
-  let bed=m[1].toUpperCase(),rest=m[2];
-  const b=beds.find(x=>x.n===bed)||beds.find(x=>x.n.endsWith(bed));
-  if(!b)return {err:`No hay cama ${bed} (prueba 301–310)`};
-  let urg=/(^|\s)(!|urg|urgente)(\s|$)/i.test(rest);rest=rest.replace(/(^|\s)(!|urg|urgente)(?=\s|$)/ig,' ');
-  let when=rel(60),tm_=rest.match(/(\d{1,2}):(\d{2})/);
-  if(tm_){when=at(+tm_[1],+tm_[2]);if(when<now)when.setDate(when.getDate()+1);rest=rest.replace(tm_[0],' ')}
-  const abbr={bh:'BH',qs:'QS',es:'ES',pfh:'PFH',ego:'EGO',usg:'USG',tac:'TAC',rx:'Rx',gaso:'Gasometría',ekg:'EKG',hd:'Hemodiálisis'};
-  let t=rest.trim().split(/\s+/).map(w=>abbr[w.toLowerCase()]||w).join(' ');
-  t=t.charAt(0).toUpperCase()+t.slice(1);
-  return {b:b.n,t,when,urg,who:b.resp};
+  const m=s.match(/^(\S+)\s+(.+)$/);if(!m)return {err:'Escribe la cama y el pendiente'};
+  const key=m[1].toLowerCase();
+  const b=beds.find(x=>x.n.toLowerCase()===key)||beds.find(x=>x.n.toLowerCase().endsWith(' '+key));
+  if(!b)return {err:`No hay cama «${m[1]}» (prueba 301–309, U1, U2, M1, 214, 118)`};
+  let rest=` ${m[2]} `;
+  const urg=/\s(\*|!|urg|urgente)(?=\s)/i.test(rest)||/\s\*\S/.test(rest);
+  rest=rest.replace(/\s(\*|!|urg|urgente)(?=\s)/gi,' ').replace(/\s\*(\S)/g,' $1');
+  let tipo='hacer';
+  if(/^\s(esp|espera|esperar)\s/i.test(rest)){tipo='esperando';rest=rest.replace(/^\s(esp|espera|esperar)\s/i,' ')}
+  else if(/^\s(preguntar|valoraci[oó]n|interconsulta)\s/i.test(rest))tipo='esperando';
+  let when=null;const h=rest.match(/\s(\d{1,2}):(\d{2})(?=\s)/);
+  if(h&&+h[1]<24&&+h[2]<60){when=at(+h[1],+h[2]);if(when<now)when.setDate(when.getDate()+1);rest=rest.replace(h[0],' ')}
+  const words=rest.trim().split(/\s+/).filter(Boolean).map(w=>ABREV[w.toLowerCase()]||w);
+  if(!words.length)return {err:'Falta el pendiente'};
+  if(tipo==='hacer'&&ESTUDIOS.has(words[0]))tipo='estudio';
+  let t=words.join(' ');t=t.charAt(0).toUpperCase()+t.slice(1);
+  const r={b:b.n,t,when:when||rel(60),urg,who:b.resp,tipo,done:false};
+  if(tipo==='estudio')r.fase='solicitado';
+  return r;
 }
 
-// ---------- eventos ----------
+// ---------------- eventos ----------------
+function advance(t){
+  if(t.tipo!=='estudio'){t.done=!t.done;if(t.done)toast('Hecho ✓ · '+t.t);return}
+  if(t.fase==='solicitado'){t.fase='tomado';t.tomadoAt=new Date();toast(`🧪 Tomado. Te recuerdo revisar el resultado a las ${fmt(new Date(Date.now()+REVISAR_MIN*60000))}`)}
+  else if(t.fase==='tomado'){t.fase='revisado';t.done=true;toast('🧪 Resultado revisado ✓')}
+  else{t.fase='solicitado';t.done=false;delete t.tomadoAt;toast('Regresó a «solicitado»')}
+}
 document.addEventListener('click',e=>{
   const g=s=>e.target.closest(s);let el;
-  if(el=g('[data-role]')){role=el.dataset.role;document.querySelectorAll('.role button').forEach(b=>b.classList.toggle('on',b===el));tab=role==='res'?'censo':'panel';render();return}
+  if(el=g('[data-role]')){role=el.dataset.role;document.querySelectorAll('.role button').forEach(b=>b.classList.toggle('on',b===el));tab=tabsByRole[role][0][0];render();return}
   if(el=g('[data-tab]')){tab=el.dataset.tab;render();return}
-  if(el=g('[data-ck]')){const t=tasks.find(x=>x.id==el.dataset.ck);t.done=!t.done;if(t.done)toast('Hecho ✓ · '+t.t);const open=$('#sheet').classList.contains('on')&&$('#sheet').dataset.bed;render();if(open)bedSheet(open);return}
+  if(el=g('[data-area]')){areaF=el.dataset.area;render();return}
+  if(el=g('[data-asg]')){const t=tasks.find(x=>x.id==el.dataset.asg);t.who=el.dataset.to;toast(`Asignado a ${tm(t.who).nom} (${tm(t.who).rol}) · le llega aviso`);render();return}
+  if(el=g('[data-ck]')){const t=tasks.find(x=>x.id==el.dataset.ck);advance(t);const open=openBed;render();if(open)bedSheet(open);return}
   if(el=g('[data-bed]')){bedSheet(el.dataset.bed);return}
-  if(el=g('[data-st]')){const b=beds.find(x=>x.n===$('#sheet').dataset.bed);b.st=el.dataset.st;bedSheet(b.n);render();return}
+  if(el=g('[data-tag]')){const b=bedOf(openBed);const k=el.dataset.tag;b.tags=b.tags.includes(k)?b.tags.filter(x=>x!==k):[...b.tags,k];if(!b.tags.length)b.tags=['Estable'];if(k!=='Estable'&&b.tags.length>1)b.tags=b.tags.filter(x=>x!=='Estable');bedSheet(b.n);render();return}
   if(el=g('[data-m]')){document.querySelectorAll('#mseg button').forEach(b=>b.classList.toggle('on',b===el));machote(el.dataset.m);return}
   if(g('#copy')){navigator.clipboard&&navigator.clipboard.writeText($('#mout').dataset.txt);toast('Nota copiada');return}
   if(g('#sx')||e.target.id==='sheet'){closeSheet();return}
@@ -298,20 +398,17 @@ document.addEventListener('click',e=>{
     <div class="center note">(QR de demostración)</div><button class="btn" id="accept">Simular: Diego V. (R1) acepta</button>`);return}
   if(g('#accept')){handoff.accepted=true;closeSheet();toast('Entrega aceptada');render();return}
   if(g('#hreset')){handoff.accepted=false;render();return}
-  if(g('#invite')){sheet(`<h3 style="margin:0">Invitar al equipo</h3><div class="note">El interno escanea y queda dentro del servicio con permisos de MIP. Sin correo ni contraseña.</div>${fakeQR()}<div class="center note">(QR de demostración)</div>`);return}
-  if(g('#asignar')){sheet(`<h3 style="margin:0 0 6px">Asignar pendiente</h3><div class="note">El adscrito escribe y le llega aviso al teléfono de quien lo recibe.</div>
-    <div class="seg" id="aw">${team.filter(p=>p.id!=='ADS').map((p,i)=>`<button data-aw="${p.id}" class="${i===0?'on':''}">${p.nom} · ${p.rol}</button>`).join('')}</div>
-    <div class="quick" style="position:static;padding:0;background:none"><form id="af"><input id="ai" placeholder="309 TAC de abdomen !" autocomplete="off"><button>Asignar</button></form></div>`);return}
-  if(el=g('[data-aw]')){document.querySelectorAll('#aw button').forEach(b=>b.classList.toggle('on',b===el));return}
+  if(g('#invite')){sheet(`<h3 style="margin:0">Invitar al equipo</h3><div class="note">El interno escanea y queda dentro del servicio como MIP. Un administrador lo aprueba. Sin correo ni contraseña.</div>${fakeQR()}<div class="center note">(QR de demostración)</div>`);return}
 });
+document.addEventListener('input',e=>{if(e.target.id==='resumen'){const b=bedOf(openBed);b.resumen=e.target.value}});
 document.addEventListener('submit',e=>{
   e.preventDefault();
-  if(e.target.id==='qf'||e.target.id==='af'){
-    const inp=e.target.querySelector('input');const r=parseQuick(inp.value);if(!r)return;
+  if(e.target.id==='qf'){
+    const inp=$('#qi');const r=parseQuick(inp.value);if(!r)return;
     if(r.err){toast(r.err);return}
-    if(e.target.id==='af'){const w=document.querySelector('#aw .on');if(w)r.who=w.dataset.aw;closeSheet()}
-    tasks.push({id:nextId++,...r,done:false});inp.value='';
-    toast(`Cama ${r.b}: ${r.t} · ${fmt(r.when)}${r.urg?' · urgente':''}`);render();
+    tasks.push({id:nextId++,...r});inp.value='';
+    const tipoTxt=r.tipo==='estudio'?'🧪 estudio':r.tipo==='esperando'?'⏳ esperando':'pendiente';
+    toast(`${r.b}: ${r.t} · ${fmt(r.when)} · ${tipoTxt}${r.urg?' · ★ urgente':''}`);render();
   }
 });
 render();
