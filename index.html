@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Relevo · maqueta v1 (datos inventados)</title>
+<title>Relevo · maqueta v1.2 (datos inventados)</title>
 <style>
 :root{
   --bg:#0f1115;--card:#181b22;--card2:#1f232c;--line:#2a2f3a;--tx:#e9ecf2;--mut:#8b93a3;
@@ -97,6 +97,20 @@ textarea{width:100%;min-height:150px;background:#0b0d11;border:1px solid var(--l
 .paper .ln.vac{min-height:2.4em;border-bottom:1px dotted #bbb}
 .toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:var(--ok);color:#04220f;font-weight:700;padding:8px 14px;border-radius:99px;font-size:13px;display:none;z-index:9;max-width:92%;text-align:center}
 .note{font-size:12px;color:var(--mut);margin:6px 0}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:5px}
+.opt .ck{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:12px}
+.opt.on .ck{background:var(--acc);border-color:var(--acc);color:#fff}
+.opt:not(.on){opacity:.6}
+.opt small{display:block;color:var(--mut);font-size:11.5px}
+.opt .k{margin-left:auto;font-size:11px;color:var(--mut);white-space:nowrap}
+.addrow{display:flex;gap:6px;margin:6px 0}
+.addrow input{flex:1;min-width:0;background:#0b0d11;border:1px solid var(--line);border-radius:10px;color:var(--tx);font:inherit;padding:8px 10px;outline:none}
+.addrow button{border:0;background:var(--card2);border-radius:10px;padding:0 14px;font-weight:700}
+.btn:disabled{opacity:.4}
+.box2{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}
+.box2 .step{background:var(--card)}
+.step{border:0;background:var(--card);border-radius:99px;width:34px;height:34px;font-weight:700;font-size:17px}
+.bed .n small{display:block;font-weight:400;font-size:11px;color:var(--mut)}
 .legend{font-size:11.5px;color:var(--mut);background:var(--card);border-radius:12px;padding:8px 10px;margin:4px 0 10px}
 @media print{
   body{background:#fff;padding:0}.app{border:0;box-shadow:none;max-width:none;height:auto;overflow:visible}
@@ -108,7 +122,7 @@ textarea{width:100%;min-height:150px;background:#0b0d11;border:1px solid var(--l
 </head>
 <body>
 <div class="app" id="app">
-  <div class="demo">MAQUETA v1 · pacientes inventados · «Relevo» es nombre de trabajo</div>
+  <div class="demo">MAQUETA v1.2 · pacientes inventados · «Relevo» es nombre de trabajo</div>
   <header>
     <h1>Cirugía General · Piso 3<small id="sub"></small></h1>
     <span class="lock" title="En la versión real los datos se cifran en el teléfono">🔒 cifrado aquí</span>
@@ -121,8 +135,8 @@ textarea{width:100%;min-height:150px;background:#0b0d11;border:1px solid var(--l
   <div class="toast" id="toast"></div>
   <main id="main"></main>
   <div class="quick" id="quick">
-    <form id="qf"><input id="qi" placeholder="305 bh qs tp 14:00 *" autocomplete="off"><button>+</button></form>
-    <div class="hint">Cama + pendiente (+ hora, <b>*</b> o <b>!</b> = urgente). <b>esp</b> = esperando. <b>ingreso</b>, <b>preqx</b>, <b>postqx</b>, <b>alta</b> = paquete. Ej: <b>304 ingreso</b></div>
+    <form id="qf"><input id="qi" placeholder="305 bh qs tp 14:00 · 305 rx tórax ya" autocomplete="off"><button>+</button></form>
+    <div class="hint">Cama + pendiente (hora automática; coloca una hora para especificar a qué hora se necesita; <b>ya</b> = urgente). <b>esp</b> = esperando. <b>ingreso</b>, <b>preqx</b>, <b>postqx</b>, <b>alta</b> = paquete. Ej: <b>304 ingreso</b></div>
   </div>
   <nav id="nav"></nav>
   <div class="sheet" id="sheet"><div class="box" id="sbox"></div></div>
@@ -133,8 +147,11 @@ textarea{width:100%;min-height:150px;background:#0b0d11;border:1px solid var(--l
 const now=new Date();
 const rel=(min)=>new Date(now.getTime()+min*60000);
 const at=(h,m=0,dDay=0)=>{const d=new Date(now);d.setDate(d.getDate()+dDay);d.setHours(h,m,0,0);return d};
-const REVISAR_MIN=120; // tiempo para revisar un resultado una vez tomado el estudio
+// Tiempo para revisar un resultado una vez tomado, SEGÚN EL ESTUDIO (tentativo; editable por servicio)
+const REVISAR=[[/gaso/i,30,'gasometría 30 min'],[/cultivo/i,2880,'cultivos 48 h'],[/^(Rx|USG|TAC)\b/,240,'imagen 4 h'],[/./,120,'labs 2 h']];
+const revisarMin=t=>REVISAR.find(([re])=>re.test(t.t))[1];
 const AREAS=['Piso','UTI','UTIM','Periféricas'];
+const AREA_NOM={UTI:'UTI · Terapia intensiva',UTIM:'UTIM · Terapia intermedia'};
 const team=[
  {id:'ADS',nom:'Dr. Adscrito',rol:'Adscrito',c:'#a879ff'},
  {id:'R4',nom:'Jorge B.',rol:'R4',c:'#e0c341',jefeRes:true},
@@ -149,11 +166,52 @@ const team=[
 ];
 const me='R1a', jefe='R3';
 const TAGS=['Ingreso','Vigilancia','Grave','Qx hoy','Mañana Qx · cruzar','PostQx','Material','Alta','Estable'];
-const PAQUETES={ // ejemplos: cada servicio arma los suyos
- ingreso:{nombre:'Ingreso',items:['Nota de ingreso','BH QS ES','EKG','Rx tórax','Indicaciones de ingreso']},
- preqx:{nombre:'PreQx',items:['TP TPT','BH QS ES','Cruce','EKG','Rx tórax','Valoración preanestésica','Consentimiento informado']},
- postqx:{nombre:'PostQx',items:['Nota postQx','BH control','Revisar herida y drenajes']},
- alta:{nombre:'Alta',items:['Nota de egreso','Receta / combo','Cita a CE','Rx control']},
+// Paquetes del servicio (según el adscrito, ficha #5). tipo: e = estudio, n = nota / por hacer, w = esperando a otro servicio.
+// «op» = solo aplica a veces: aparece para activarlo con un toque; «auto» lo deja marcado si la cama lo sugiere.
+const PAQUETES={
+ ingreso:{nombre:'Ingreso',items:[
+  {t:'Nota de ingreso',tipo:'n'},{t:'Historia clínica',tipo:'n'},{t:'BH QS ES',tipo:'e'},{t:'TP TPT',tipo:'e'},
+  {t:'EKG',tipo:'e'},{t:'Rx tórax y/o abdomen',tipo:'e'},{t:'Indicaciones',tipo:'n'}],
+  extraNota:'Agrega los estudios según el padecimiento y las comorbilidades.'},
+ preqx:{nombre:'PreQx',items:[
+  {t:'Cirugía (abierta o laparoscópica)',tipo:'n'},
+  {t:'TP TPT',tipo:'e'},{t:'BH QS ES',tipo:'e'},{t:'Grupo y Rh',tipo:'e'},{t:'Cruce',tipo:'e'},{t:'EKG',tipo:'e'},{t:'Rx tórax',tipo:'e'},
+  {t:'Valoración preanestésica',tipo:'w'},{t:'Consentimiento informado',tipo:'n'},
+  {t:'PFH',tipo:'e',op:'si es colecistectomía',auto:b=>/colecist|biliar/i.test(b.dx)},
+  {t:'Amilasa y lipasa',tipo:'e',op:'si hay sospecha de pancreatitis',auto:b=>/pancrea/i.test(b.dx)},
+  {t:'Valoración preoperatoria por MI',tipo:'w',op:'si tiene más de 40 años',auto:b=>b.ed>40}]},
+ postqx:{nombre:'PostQx',items:[
+  {t:'Nota postQx',tipo:'n'},{t:'BH control',tipo:'e'},{t:'Revisar herida y drenajes',tipo:'n'},{t:'Curaciones',tipo:'n'},
+  {t:'Rx de control',tipo:'e',op:'si es paciente de tórax',auto:b=>/t[oó]rax|tor[aá]c|endopleural/i.test(b.dx)}]},
+ alta:{nombre:'Alta',items:[{t:'Nota de egreso',tipo:'n'},{t:'Receta / combo',tipo:'n'},{t:'Cita a CE',tipo:'n'},
+  {t:'Retiro de drenajes',tipo:'n',op:'si tiene drenajes'},
+  {t:'Retiro de catéter venoso central',tipo:'n',op:'si tiene CVC'},
+  {t:'Retiro de sonda Foley',tipo:'n',op:'si tiene sonda Foley'}]},
+};
+// Pendientes sueltos de un toque en la ficha de cama (aparte de los paquetes)
+const SUELTOS=[
+ {t:'Cruce',det:'cruce',ic:'🩸'},
+ {t:'Material',det:'material',ic:'🧰'},
+ {t:'Curaciones',det:'curaciones',ic:'🩹'},
+ {t:'Labs de control',det:'labs',ic:'🧪'},
+ {t:'Interconsulta',det:'ic',ic:'📨'},
+ {t:'Retiro de sonda endopleural',tipo:'n',ic:'🫁',nota:'al marcarlo hecho pide Rx de tórax de control'}];
+// Reglas automáticas: al marcar como hecho un pendiente que coincide, se crea otro en la misma cama
+const AL_TERMINAR=[
+ {si:/retir\w*.*(sonda\s+)?endopleural/i,crear:{t:'Rx de tórax de control (post retiro de sonda endopleural)',tipo:'estudio',enMin:60},aviso:'Se pidió Rx de tórax de control'},
+];
+function alTerminar(t){
+  AL_TERMINAR.filter(r=>r.si.test(t.t)).forEach(r=>{
+    if(tasks.some(x=>x.b===t.b&&x.t===r.crear.t&&!x.done))return; // no duplicar
+    const o={id:nextId++,b:t.b,t:r.crear.t,tipo:r.crear.tipo,when:rel(r.crear.enMin),urg:false,who:t.who,done:false,auto:true};
+    if(o.tipo==='estudio')o.fase='solicitado';
+    tasks.push(o);setTimeout(()=>toast(`🫁 ${r.aviso} · ${camaTxt(t.b)}`),900);
+  });
+}
+// Sugerencias rápidas para agregar al paquete (además de escribir lo que sea)
+const EXTRAS={
+ estudios:['Labs de control','PFH','Amilasa y lipasa','EGO','Gasometría','Lactato','Rx abdomen','USG abdominal','TAC abdomen','Hemocultivos','Urocultivo','Glucemias capilares','Marcadores tumorales'],
+ notas:['Curaciones','Interconsulta','Material','Nota de evolución','Nota preoperatoria','Retiro de sonda endopleural'],
 };
 const tagCls={Grave:'bad',Vigilancia:'warn','Qx hoy':'vio','Mañana Qx · cruzar':'vio',PostQx:'vio',Material:'cy',Alta:'acc',Ingreso:'ok',Estable:''};
 let beds=[
@@ -169,8 +227,8 @@ let beds=[
  {n:'U1',area:'UTI',ini:'G.N.B.',ed:53,sx:'M',dx:'Choque séptico, perforación de colon',dia:2,tags:['Grave'],resp:'R3'},
  {n:'U2',area:'UTI',ini:'V.Q.L.',ed:62,sx:'F',dx:'Pancreatitis grave, LRA',dia:4,tags:['Grave'],resp:'R2'},
  {n:'M1',area:'UTIM',ini:'H.T.R.',ed:48,sx:'M',dx:'Post-Whipple día 3',dia:3,tags:['PostQx','Vigilancia'],resp:'R1b'},
- {n:'Gine 214',area:'Periféricas',ini:'S.M.O.',ed:31,sx:'F',dx:'Interconsulta: absceso de pared',dia:1,tags:['Estable'],resp:'MIP1'},
- {n:'Trauma 118',area:'Periféricas',ini:'O.P.C.',ed:24,sx:'M',dx:'Trauma abdominal cerrado',dia:1,tags:['Vigilancia'],resp:'R1b'},
+ {n:'401',serv:'Gine',area:'Periféricas',ini:'S.M.O.',ed:31,sx:'F',dx:'Interconsulta: absceso de pared',dia:1,tags:['Estable'],resp:'MIP1'},
+ {n:'402',serv:'Trauma',area:'Periféricas',ini:'O.P.C.',ed:24,sx:'M',dx:'Trauma abdominal cerrado',dia:1,tags:['Vigilancia'],resp:'R1b'},
 ];
 beds.find(b=>b.n==='U1').resumen=`Antecedentes: DM2, HAS.
 Qx: hemicolectomía izq + colostomía (ayer).
@@ -185,13 +243,14 @@ let tasks=[
  {id:4,b:'U1',t:'Valoración por Nefrología',tipo:'esperando',when:rel(120),urg:false,who:'R3'},
  {id:5,b:'302',t:'BH QS',tipo:'estudio',fase:'tomado',tomadoAt:rel(-40),when:rel(-60),urg:false,who:'MIP1'},
  {id:6,b:'304',t:'Rx abdomen de pie',tipo:'estudio',fase:'solicitado',when:rel(60),urg:false,who:'R1b'},
- {id:7,b:'305',t:'Cruzar 2 paquetes globulares',tipo:'hacer',when:rel(180),urg:false,who:'R2'},
+ {id:7,b:'305',t:'Cruce',tipo:'estudio',fase:'solicitado',when:rel(180),urg:false,who:'R2'},
+ {id:8,b:'301',t:'Material',tipo:'hacer',when:rel(90),urg:false,who:'R1a'},
  {id:9,b:'308',t:'Preguntar a Oncología plan de QT',tipo:'esperando',when:rel(240),urg:false,who:'R1a'},
  {id:10,b:'U2',t:'USG abdominal',tipo:'estudio',fase:'revisado',when:rel(-300),urg:false,who:'R2',done:true},
  {id:12,b:'309',t:'Valoración por MI',tipo:'esperando',when:rel(60),urg:false,who:null},
  {id:13,b:'M1',t:'Retirar sonda nasogástrica',tipo:'hacer',when:rel(-25),urg:false,who:'R1b'},
- {id:14,b:'Trauma 118',t:'Hb control',tipo:'estudio',fase:'tomado',tomadoAt:rel(-200),when:rel(-240),urg:true,who:'R1b'},
- {id:15,b:'Gine 214',t:'Curación de herida',tipo:'hacer',when:at(8,0,1),urg:false,who:'MIP1',next:true},
+ {id:14,b:'402',t:'Hb control',tipo:'estudio',fase:'tomado',tomadoAt:rel(-200),when:rel(-240),urg:true,who:'R1b'},
+ {id:15,b:'401',t:'Curación de herida',tipo:'hacer',when:at(8,0,1),urg:false,who:'MIP1',next:true},
 ];
 tasks.forEach(t=>{if(t.done===undefined)t.done=t.tipo==='estudio'?t.fase==='revisado':false});
 let openBed=null, nextId=100, role='res', tab='censo', areaF='Todas', handoff={accepted:false};
@@ -201,8 +260,11 @@ const $=s=>document.querySelector(s);
 const fmt=d=>d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit',hour12:true}).replace(/\s?([ap])\.?\s?m\.?/i,(m,a)=>' '+a.toLowerCase()+'m');
 const tm=id=>team.find(x=>x.id===id)||{nom:'Sin asignar',rol:'—',c:'#888'};
 const bedOf=n=>beds.find(b=>b.n===n);
-const sinRevisar=t=>t.tipo==='estudio'&&t.fase==='tomado'&&now-t.tomadoAt>REVISAR_MIN*60000;
-const late=t=>!t.done&&!t.next&&((t.tipo==='estudio'&&t.fase==='solicitado'&&t.when<now)||(t.tipo!=='estudio'&&t.when<now));
+// «Periféricas 401 · Gine»: área, número de cama y servicio, para saber dónde está y de quién es
+const camaTxt=n=>{const b=bedOf(n);return b&&b.serv?`Periféricas ${b.n} · ${b.serv}`:n};
+const sinRevisar=t=>t.tipo==='estudio'&&t.fase==='tomado'&&now-t.tomadoAt>revisarMin(t)*60000;
+const late=t=>!t.done&&!t.next&&!!t.when&&t.when<now&&(t.tipo!=='estudio'||t.fase==='solicitado'); // sin hora límite no se vence
+const horaDe=t=>t.when||t.creado||now;
 const alerta=t=>late(t)||sinRevisar(t);
 function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
 function av(id,s=34){const p=tm(id);const l=p.rol==='MIP'?'MIP':p.rol==='—'?'?':p.rol==='Adscrito'?'ADS':p.rol;return `<span class="av" style="width:${s}px;height:${s}px;background:${p.c}33;color:${p.c};font-size:${s<30?10:12}px">${l}</span>`}
@@ -210,7 +272,7 @@ function sev(b){const t=b.tags;if(t.includes('Grave'))return'bad';if(t.includes(
 function tagsHTML(b){return b.tags.map(x=>`<span class="pill ${tagCls[x]||''}">${x}</span>`).join('')}
 function faseTxt(t){if(t.tipo!=='estudio')return'';
   if(t.fase==='solicitado')return `<span class="pill">🧪 Solicitado</span>`;
-  if(t.fase==='tomado'){const lim=new Date(t.tomadoAt.getTime()+REVISAR_MIN*60000);return sinRevisar(t)?`<span class="pill bad">🧪 Tomado · ¡resultado sin revisar!</span>`:`<span class="pill cy">🧪 Tomado · revisar a las ${fmt(lim)}</span>`}
+  if(t.fase==='tomado'){const lim=new Date(t.tomadoAt.getTime()+revisarMin(t)*60000);return sinRevisar(t)?`<span class="pill bad">🧪 Tomado · ¡resultado sin revisar!</span>`:`<span class="pill cy">🧪 Tomado · revisar a las ${fmt(lim)}</span>`}
   return `<span class="pill ok">🧪 Revisado</span>`}
 function taskHTML(t,showBed=true,assign=false){
   const p=tm(t.who);
@@ -218,12 +280,13 @@ function taskHTML(t,showBed=true,assign=false){
   const urg=t.urg?'<span class="pill warn">★ Urgente</span>':'';
   const wait=t.tipo==='esperando'?'<span class="pill vio">⏳ Esperando</span>':'';
   const ck=t.tipo==='estudio'?(t.fase==='solicitado'?'':t.fase==='tomado'?'½':'✓'):(t.done?'✓':'');
-  const assignHTML=assign?`<div class="assign">${team.filter(m=>m.id!=='ADS').map(m=>`<button data-asg="${t.id}" data-to="${m.id}">${m.rol} ${m.nom.split(' ')[0]}</button>`).join('')}</div>`:'';
+  const resp=(bedOf(t.b)||{}).resp;
+  const assignHTML=assign?`<div class="assign">${team.filter(m=>m.id!=='ADS').sort((a,b)=>(b.id===resp)-(a.id===resp)).map(m=>`<button data-asg="${t.id}" data-to="${m.id}"${m.id===resp?' style="border-color:var(--acc);color:#9db8ff"':''}>${m.id===resp?'★ ':''}${m.rol} ${m.nom.split(' ')[0]}</button>`).join('')}</div>`:'';
   return `<div class="task ${t.done?'done':''} ${alerta(t)?'late':t.tipo==='esperando'?'wait':''}">
    <button class="ck ${t.tipo==='estudio'?'fase-'+t.fase:''}" data-ck="${t.id}" aria-label="avanzar">${ck}</button>
-   <div style="flex:1;min-width:0"><div class="t">${showBed?`<span style="color:var(--acc)">${t.b}</span> · `:''}${t.t}</div>
-   <div class="s">${fmt(t.when)} · ${p.nom}${p.rol!=='—'?` (${p.rol})`:''}</div>
-   <div>${t.pq?`<span class="pill">📦 ${t.pqNom}</span>`:''}${urg}${wait}${faseTxt(t)}${tag}</div>${assignHTML}</div></div>`;
+   <div style="flex:1;min-width:0"><div class="t">${showBed?`<span style="color:var(--acc)">${camaTxt(t.b)}</span> · `:''}${t.t}</div>
+   <div class="s">${t.when?`⏰ para las ${fmt(t.when)}`:`🕐 ${fmt(t.creado||now)}`} · ${p.nom}${p.rol!=='—'?` (${p.rol})`:''}</div>
+   <div>${t.pq?`<span class="pill">📦 ${t.pqNom}</span>`:''}${t.auto?'<span class="pill acc">⚙ automático</span>':''}${urg}${wait}${faseTxt(t)}${tag}</div>${assignHTML}</div></div>`;
 }
 function counts(){const open=tasks.filter(t=>!t.done&&!t.next);return{late:open.filter(late).length,sinrev:tasks.filter(sinRevisar).length,wait:open.filter(t=>t.tipo==='esperando').length,pend:open.length,porAsig:open.filter(t=>!t.who).length}}
 
@@ -231,7 +294,7 @@ function counts(){const open=tasks.filter(t=>!t.done&&!t.next);return{late:open.
 const tabsByRole={
  res:[['censo','🛏️','Censo'],['pend','✅','Pendientes'],['entrega','🔁','Entrega'],['hoja','📝','Hoja']],
  jefe:[['delegar','🧭','Delegar'],['censo','🛏️','Censo'],['pend','✅','Pendientes'],['hoja','📝','Hoja']],
- ads:[['panel','📊','Panel'],['censo','🛏️','Censo'],['equipo','👥','Equipo'],['hoja','📝','Hoja']],
+ ads:[['panel','📊','Panel'],['censo','🛏️','Censo'],['pend','✅','Pendientes'],['delegar','🧭','Delegar'],['equipo','👥','Equipo'],['hoja','📝','Hoja']],
 };
 function render(){
   const tabs=tabsByRole[role];
@@ -247,20 +310,20 @@ function chipsHTML(){const c=counts();
   return `<div class="chips"><div class="chip bad"><b>${c.late}</b><span>vencidos</span></div><div class="chip cy"><b>${c.sinrev}</b><span>sin revisar</span></div><div class="chip vio"><b>${c.wait}</b><span>esperando</span></div><div class="chip"><b>${c.pend}</b><span>abiertos</span></div></div>`}
 function filtHTML(){return `<div class="filt">${['Todas',...AREAS].map(a=>`<button data-area="${a}" class="${a===areaF?'on':''}">${a}${a!=='Todas'?` · ${beds.filter(b=>b.area===a).length}`:''}</button>`).join('')}</div>`}
 function bedCard(b){const bt=tasks.filter(t=>t.b===b.n&&!t.done);const al=bt.filter(alerta).length;
-  return `<div class="bed sev-${sev(b)}" data-bed="${b.n}"><div class="n">${b.n}</div>
-   <div class="i"><div><b>${b.ini}</b>${b.ed?` · ${b.ed}${b.sx} · día ${b.dia}`:''}</div><div class="meta">${b.dx}</div><div class="tags">${tagsHTML(b)}</div></div>
+  return `<div class="bed sev-${sev(b)}" data-bed="${b.n}"><div class="n">${b.n}${b.serv?`<small>${b.serv}</small>`:''}</div>
+   <div class="i"><div><b>${b.ini}</b>${b.ed?` · ${b.ed}${b.sx} · día ${b.dia}`:''}</div><div class="meta">${b.dx}${b.cx?` · <span style="color:var(--vio)">Qx ${b.cx.abordaje.toLowerCase()}</span>`:""}</div><div class="tags">${tagsHTML(b)}</div></div>
    <div class="cnt">${av(b.resp,26)}${al?`<span class="pill bad">⚠ ${al}</span>`:bt.length?`<span class="pill">${bt.length} pend.</span>`:'<span class="pill">—</span>'}</div></div>`}
 function vCenso(){
   const areas=areaF==='Todas'?AREAS:[areaF];
-  return chipsHTML()+filtHTML()+areas.map(a=>{const bs=beds.filter(b=>b.area===a);if(!bs.length)return'';return `<h2><span>${a}</span><span>${bs.length} camas</span></h2>`+bs.map(bedCard).join('')}).join('')+
+  return chipsHTML()+filtHTML()+areas.map(a=>{const bs=beds.filter(b=>b.area===a);if(!bs.length)return'';return `<h2><span>${AREA_NOM[a]||a}</span><span>${bs.length} camas</span></h2>`+bs.map(bedCard).join('')}).join('')+
   `<p class="note center">En el servicio real: 30 a 60+ camas. Aquí 14 de ejemplo.</p>`;
 }
 function vPend(){
   const open=tasks.filter(t=>!t.done&&!t.next);
   const sr=tasks.filter(sinRevisar);
-  const main=open.filter(t=>t.tipo!=='esperando'&&!sinRevisar(t)).sort((a,b)=>(alerta(b)-alerta(a))||(b.urg-a.urg)||(a.when-b.when));
+  const main=open.filter(t=>t.tipo!=='esperando'&&!sinRevisar(t)).sort((a,b)=>(alerta(b)-alerta(a))||(b.urg-a.urg)||(horaDe(a)-horaDe(b)));
   const wait=open.filter(t=>t.tipo==='esperando');
-  return `<div class="legend">🧪 Los estudios avanzan con cada toque: <b>solicitado → tomado → revisado</b>. Si un resultado no se revisa en ${REVISAR_MIN/60} h, salta en rojo.</div>
+  return `<div class="legend">🧪 Los estudios avanzan con cada toque: <b>solicitado → tomado → revisado</b>. Si un resultado no se revisa a tiempo, salta en rojo. El plazo depende del estudio: ${REVISAR.map(x=>x[2]).join(' · ')}.</div>
   ${sr.length?`<h2 class="red"><span>🧪 Resultados sin revisar</span><span>${sr.length}</span></h2>${sr.map(t=>taskHTML(t)).join('')}`:''}
   <h2><span>Esta guardia</span><span>${main.length}</span></h2>${main.map(t=>taskHTML(t)).join('')||'<p class="note">Nada pendiente 🎉</p>'}
   <h2><span>⏳ Esperando a otros servicios</span><span>${wait.length}</span></h2>${wait.map(t=>taskHTML(t)).join('')||'<p class="note">—</p>'}
@@ -271,8 +334,11 @@ function vDelegar(){
   const pa=tasks.filter(t=>!t.done&&!t.who);
   const load=team.filter(m=>m.id!=='ADS').map(m=>({m,n:tasks.filter(t=>t.who===m.id&&!t.done).length}));
   const mx=Math.max(1,...load.map(x=>x.n));
-  return `<p class="note">Todos capturan pendientes; tú los repartes. Lo que entra sin responsable (ingresos, interconsultas nuevas) cae aquí.</p>
-  <h2 class="${pa.length?'red':''}"><span>Por asignar</span><span>${pa.length}</span></h2>${pa.map(t=>taskHTML(t,true,true)).join('')||'<p class="note">Todo asignado 👍</p>'}
+  const conResp=pa.filter(t=>(bedOf(t.b)||{}).resp).length;
+  return `<p class="note">Todos capturan pendientes; tú los repartes. Todo lo que se captura nuevo cae aquí hasta que alguien lo asigne. ★ marca al responsable de la cama.</p>
+  <h2 class="${pa.length?'red':''}"><span>Por asignar</span><span>${pa.length}</span></h2>
+  ${conResp?`<button class="btn sec" id="asgresp" style="margin:0 0 8px">Asignar ${conResp} a su responsable de cama</button>`:''}
+  ${pa.sort((a,b)=>(b.urg-a.urg)||(horaDe(a)-horaDe(b))).map(t=>taskHTML(t,true,true)).join('')||'<p class="note">Todo asignado 👍</p>'}
   <h2><span>Carga por persona</span></h2>${load.map(({m,n})=>`<div class="mem" style="padding:7px 10px">${av(m.id,28)}<div style="flex:1"><b style="font-size:13px">${m.nom}</b> <span class="pill">${m.rol}</span><div class="bar"><i style="width:${100*n/mx}%"></i></div></div><b>${n}</b></div>`).join('')}`;
 }
 function vEntrega(){
@@ -301,7 +367,7 @@ function lineHTML(b){
   const st=b.tags.filter(x=>x!=='Estable'&&!pqNoms.includes(x.toLowerCase()));
   const loose=parts.filter(x=>!x.startsWith('<span class="pq">')), pqs=parts.filter(x=>x.startsWith('<span class="pq">'));
   const body=[...st,...pqs,...loose].join(', ');
-  return `<div class="ln${body?'':' vac'}"><b>${b.n}.–</b> ${body}</div>`;
+  return `<div class="ln${body?'':' vac'}"><b>${b.n}${b.serv?` · ${b.serv}`:''}.–</b> ${body}</div>`;
 }
 function vHoja(){
   const d=now.toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit',year:'numeric'});
@@ -311,11 +377,11 @@ function vHoja(){
   <button class="btn noprint" onclick="window.print()">🖨️ Imprimir</button>`;
 }
 function vPanel(){
-  const c=counts(); const due=tasks.filter(t=>!t.next&&t.when<=now); const acc=due.length?Math.round(100*due.filter(t=>t.done).length/due.length):100;
+  const c=counts(); const due=tasks.filter(t=>!t.next&&t.when&&t.when<=now); const acc=due.length?Math.round(100*due.filter(t=>t.done).length/due.length):100;
   const col={bad:'var(--bad)',warn:'var(--warn)',vio:'var(--vio)',acc:'var(--acc)',ok:'var(--ok)'};
   return `<div class="chips"><div class="chip bad"><b>${c.late}</b><span>vencidos</span></div><div class="chip cy"><b>${c.sinrev}</b><span>sin revisar</span></div><div class="chip warn"><b>${beds.filter(b=>b.tags.includes('Grave')).length}</b><span>graves</span></div><div class="chip ok"><b>${acc}%</b><span>a tiempo</span></div></div>
   ${AREAS.map(a=>{const bs=beds.filter(b=>b.area===a);return `<h2><span>${a}</span><span>${bs.length}</span></h2><div class="grid">${bs.map(b=>{const al=tasks.filter(t=>t.b===b.n&&alerta(t)).length;
-    return `<div class="cell" data-bed="${b.n}" style="border-top-color:${col[sev(b)]}"><b>${b.n.replace(/^(Gine|Trauma) /,'')}</b>${tm(b.resp).rol}${al?`<div style="color:var(--bad)">⚠ ${al}</div>`:'<div style="color:var(--mut)">·</div>'}</div>`}).join('')}</div>`}).join('')}
+    return `<div class="cell" data-bed="${b.n}" style="border-top-color:${col[sev(b)]}"><b>${b.n}</b>${b.serv?`<div style="font-size:10px;color:var(--mut)">${b.serv}</div>`:''}${tm(b.resp).rol}${al?`<div style="color:var(--bad)">⚠ ${al}</div>`:'<div style="color:var(--mut)">·</div>'}</div>`}).join('')}</div>`}).join('')}
   <h2 class="red"><span>Requieren atención</span><span>${tasks.filter(alerta).length}</span></h2>${tasks.filter(alerta).map(t=>taskHTML(t)).join('')||'<p class="note">Nada 👍</p>'}
   <h2><span>Entregas de hoy</span></h2>
   <div class="task"><div style="flex:1"><div class="t">6:00 am · Guardia A → Guardia B</div><div class="s">Entregó Luis M. (R2) · aceptó Ana R. (R3) · 14 pendientes</div></div><span class="pill ok">Aceptada</span></div>
@@ -332,14 +398,16 @@ function vEquipo(){
 
 // ---------------- hojas ----------------
 function sheet(html){$('#sbox').innerHTML=`<button class="x" id="sx">✕</button>`+html;$('#sheet').classList.add('on')}
-function closeSheet(){$('#sheet').classList.remove('on');openBed=null}
+function closeSheet(){$('#sheet').classList.remove('on');openBed=null;draft=null}
 function bedSheet(n){
   const b=bedOf(n);const bt=tasks.filter(t=>t.b===n);
-  sheet(`<h3 style="margin:0 0 2px">${b.area} · cama ${b.n} · ${b.ini}</h3><div class="note">${b.ed?`${b.ed} ${b.sx==='M'?'masc.':'fem.'} · día ${b.dia} · `:''}${b.dx}<br>Responsable: ${tm(b.resp).nom}${b.resp?` (${tm(b.resp).rol})`:''}</div>
+  sheet(`<h3 style="margin:0 0 2px">${b.area} · cama ${b.n}${b.serv?` · ${b.serv}`:''} · ${b.ini}</h3><div class="note">${b.ed?`${b.ed} ${b.sx==='M'?'masc.':'fem.'} · día ${b.dia} · `:''}${b.dx}${b.cx?`<br>🔪 Qx ${b.cx.abordaje.toLowerCase()}${b.cx.proc?": "+b.cx.proc:""}`:""}<br>Responsable: ${tm(b.resp).nom}${b.resp?` (${tm(b.resp).rol})`:''}</div>
   <h2><span>Estado (puedes marcar varios)</span></h2><div class="seg">${TAGS.map(k=>`<button data-tag="${k}" class="${b.tags.includes(k)?'on':''}">${k}</button>`).join('')}</div>
   <h2><span>Pendientes</span></h2>${bt.map(t=>taskHTML(t,false)).join('')||'<p class="note">Sin pendientes</p>'}
-  <h2><span>Agregar paquete</span></h2><div class="seg">${Object.entries(PAQUETES).map(([k,p])=>`<button data-pq="${k}" title="${p.items.join(', ')}">📦 ${p.nombre}</button>`).join('')}</div>
-  <div class="note">Un toque crea todos sus pendientes. También desde la barra: <b>${b.n.split(' ').pop().toLowerCase()} ingreso</b>, <b>preqx</b>, <b>postqx</b> o <b>alta</b>. Son ejemplos: cada servicio arma los suyos.</div>
+  <h2><span>Agregar paquete</span></h2><div class="seg">${Object.entries(PAQUETES).map(([k,p])=>`<button data-pq="${k}" title="${p.items.map(i=>i.t).join(', ')}">📦 ${p.nombre}</button>`).join('')}</div>
+  <div class="note">Abre el paquete con lo de siempre ya marcado; activas lo que aplique según el caso y agregas estudios o notas. También desde la barra: <b>${b.n.toLowerCase()} ingreso</b>, <b>preqx</b>, <b>postqx</b> o <b>alta</b>.</div>
+  <h2><span>Pendiente suelto</span></h2><div class="seg">${SUELTOS.map((s,i)=>`<button data-suelto="${i}">${s.ic} ${s.t}</button>`).join('')}</div>
+  <div class="note">Cada uno pide sus datos: el cruce, urgencia, grupo y unidades; el material, qué pieza y de qué tipo; las curaciones, cada cuándo; los labs, cuáles y cada cuándo; la interconsulta, a qué servicio. ${SUELTOS.filter(s=>s.nota).map(s=>`<b>${s.t}</b>: ${s.nota}.`).join(' ')}</div>
   <h2><span>Resumen para el pase de visita</span></h2>
   <textarea id="resumen" placeholder="Antecedentes:&#10;Qx (qué se hizo / qué se hará):&#10;Labs:&#10;SV (últ. 3):&#10;Glucemias:&#10;Gastos (drenajes, estoma, uresis):&#10;Balance:&#10;Ventilador / gaso:&#10;EF:">${b.resumen||''}</textarea>
   <div class="note">Texto libre en la v1. Lo estructurado (SV y glucemias en tabla) vendría después.</div>
@@ -349,7 +417,7 @@ function bedSheet(n){
 }
 function machote(k){
   const n=openBed;const b=bedOf(n);const p=tasks.filter(t=>t.b===n&&!t.done).map(t=>'- '+t.t).join('\n')||'- Ninguno';
-  const txt={ic:`SOLICITUD DE INTERCONSULTA\nPaciente: ${b.ini} · ${b.ed} ${b.sx} · Día ${b.dia}\nCama: ${b.n} (${b.area})\nServicio solicitado: ___\nDx: ${b.dx}\nSignos vitales: TA ___ FC ___ FR ___ SatO2 ___\nMotivo: ___\nPendientes:\n${p}`,
+  const txt={ic:`SOLICITUD DE INTERCONSULTA\nPaciente: ${b.ini} · ${b.ed} ${b.sx} · Día ${b.dia}\nCama: ${b.n} (${b.area}${b.serv?`, ${b.serv}`:''})\nServicio solicitado: ___\nDx: ${b.dx}\nSignos vitales: TA ___ FC ___ FR ___ SatO2 ___\nMotivo: ___\nPendientes:\n${p}`,
    soap:`NOTA DE EVOLUCIÓN (SOAP) · Cama ${b.n}\n${b.ini} · ${b.ed} ${b.sx} · Día ${b.dia}\nS: ___\nO: TA ___ FC ___ FR ___ T ___ SatO2 ___\nA: ${b.dx}. Estado: ${b.tags.join(', ')}\nP:\n${p}`,
    egr:`NOTA DE EGRESO · Cama ${b.n}\n${b.ini} · ${b.ed} ${b.sx} · Días de estancia: ${b.dia}\nDx de ingreso: ${b.dx}\nDx de egreso: ___\nPlan: cita a CE ___ · combo ___ · Rx ___`}[k];
   $('#mout').innerHTML=`<pre>${txt}</pre><button class="btn sec" id="copy">Copiar para pegar en el sistema del hospital</button>`;
@@ -366,53 +434,220 @@ function fakeQR(){
 const ABREV={bh:'BH',qs:'QS',es:'ES',pfh:'PFH',tp:'TP',tpt:'TPT',ego:'EGO',usg:'USG',tac:'TAC',rx:'Rx',gaso:'Gasometría',ekg:'EKG',hd:'Hemodiálisis',postqx:'postQx',preqx:'preQx',vpo:'VPO',qx:'Qx',mi:'MI',orl:'ORL',ce:'CE',labs:'Labs',hb:'Hb'};
 const ESTUDIOS=new Set(['BH','QS','ES','PFH','TP','TPT','EGO','USG','TAC','Rx','Gasometría','EKG','Labs','Hb','Cultivo','Hemocultivo']);
 let pqSeq=1;
-function crearPaquete(cama,key,{who,urg=false,when}={}){
+const TIPO={e:'estudio',n:'hacer',w:'esperando'};
+// Clasifica un texto libre: estudio, esperando o por hacer (mismas reglas que la barra)
+function clasificar(txt){
+  const w=txt.trim().split(/\s+/).filter(Boolean).map(x=>ABREV[x.toLowerCase()]||x);
+  let t=w.join(' ');t=t.charAt(0).toUpperCase()+t.slice(1);
+  const tipo=/^(valoraci[oó]n|interconsulta|preguntar|espera)/i.test(t)?'w':(ESTUDIOS.has(w[0])||/^(amilasa|lipasa|lactato|gluce|hemocult|urocult|marcadores|cultivo|grupo)/i.test(t))?'e':'n';
+  return {t,tipo,detK:detDe(t)};
+}
+// ---- Pendientes que piden detalle antes de crearse
+const GRUPOS=['O+','O−','A+','A−','B+','B−','AB+','AB−'];
+const HEMO=[['pg','Paquetes globulares','PG'],['plaq','Plaquetas','Plaq'],['pfc','Plasma fresco congelado','PFC']];
+const MALLAS=['polipropileno','polipropileno ligera','PTFE','compuesta (doble cara)','biológica'];
+const MALLA_TAM=['15×15','30×30']; // por ahora; se agregan los más comunes cuando se vea cuáles piden
+const tamsMalla=it=>[...it.tams,...it.tamOtro.split(/[,;]/).map(s=>s.trim()).filter(Boolean)];
+const GRAPAS=['lineal laparoscópica','lineal abierta','circular'];
+const OTROS_MAT=['Trócares','Clips','Drenaje','Bolsa de colostomía','Sonda endopleural'];
+const LABS=['BH','QS','ES','PFH','TP TPT','Gasometría','Lactato','PCR','Procalcitonina','EGO','Amilasa y lipasa','Glucemia central','Hb'];
+const RUTINA=['BH','QS','ES']; // rutina del servicio (tentativa)
+const SERVICIOS=['Medicina Interna','Cardiología','Neumología','Nefrología','Anestesiología','Urología','Ginecología','Infectología','Hematología','Endocrinología','Gastroenterología','Terapia intensiva','Nutrición','Psiquiatría','Otro'];
+const CADA=['8 h','12 h','24 h','48 h','72 h'];
+const esc=s=>String(s??'').replace(/"/g,'&quot;');
+const btns=(path,vals,cur,fmtv=v=>v)=>vals.map(v=>`<button data-fk="${path}" data-fv="${esc(v)}" class="${cur===v?'on':''}">${fmtv(v)}</button>`).join('');
+const multi=(path,vals,cur)=>vals.map(v=>`<button data-fx="${path}" data-fv="${esc(v)}" class="${cur.includes(v)?'on':''}">${v}</button>`).join('');
+const campo=(path,val,ph)=>`<div class="addrow"><input data-ft="${path}" value="${esc(val)}" placeholder="${ph}" autocomplete="off"></div>`;
+const marcar=(o,tag)=>{const b=bedOf(o.b);if(b&&!b.tags.includes(tag))b.tags=[...b.tags.filter(x=>x!=='Estable'),tag]};
+// Material: cada pieza según su tipo
+const faltaMat=it=>it.cat==='malla'?(!it.tipo?'Elige el tipo de malla':!tamsMalla(it).length?'Elige o escribe el tamaño de la malla':null)
+  :it.cat==='grapa'?(!it.tipo?'Elige el tipo de grapadora':null):(!it.txt.trim()?'Escribe qué material':null);
+const textoMat=it=>it.cat==='malla'?`malla de ${it.tipo} ${tamsMalla(it).join(", ").replace(/, ([^,]*)$/," y $1")}`:it.cat==='grapa'?`grapadora ${it.tipo}${it.med.trim()?' '+it.med.trim():''}`:it.txt.trim();
+const DET={
+ cruce:{titulo:'🩸 Cruce',corto:'cruce (urgencia, grupo, unidades)',
+  nuevo:()=>({modo:'prog',grupo:null,pg:0,plaq:0,pfc:0}),
+  falta:d=>!d.grupo?'Elige el grupo y Rh':!(d.pg+d.plaq+d.pfc)?'Indica cuántas unidades y de qué':null,
+  texto:d=>`Cruce: ${HEMO.filter(([k])=>d[k]).map(([k,,a])=>`${d[k]} ${a}`).join(' + ')} · ${d.grupo} · ${d.modo==='urg'?'URGENTE':'antes de 4 pm'}`,
+  // Qx de mañana: antes de las 4 pm de hoy. Urgente: en este momento.
+  aplicar:(o,d)=>{o.tipo='estudio';o.fase=o.fase||'solicitado';if(d.modo==='urg'){o.when=new Date();o.urg=true}else{o.when=at(16,0)}},
+  html:d=>`<h2><span>¿Para cuándo?</span></h2><div class="seg"><button data-fk="modo" data-fv="prog" class="${d.modo==='prog'?'on':''}">Qx de mañana · antes de las 4 pm</button><button data-fk="modo" data-fv="urg" class="${d.modo==='urg'?'on':''}">Urgente · en este momento</button></div>
+    ${d.modo==='prog'&&now.getHours()>=16?'<div class="note" style="color:var(--warn)">Ya pasaron las 4 pm: el cruce quedará vencido.</div>':''}
+    <h2><span>Grupo y Rh</span></h2><div class="seg">${btns('grupo',GRUPOS,d.grupo)}</div>
+    <h2><span>Hemocomponente y unidades</span></h2>${HEMO.map(([k,nom])=>`<div class="mem" style="padding:6px 10px"><div style="flex:1">${nom}</div><button class="step" data-fu="${k}" data-d="-1">−</button><b style="min-width:28px;text-align:center">${d[k]}</b><button class="step" data-fu="${k}" data-d="1">+</button></div>`).join('')}`},
+ material:{titulo:'🧰 Material',corto:'material',
+  nuevo:()=>({items:[]}),
+  falta:d=>!d.items.length?'Agrega el material que se requiere':d.items.map(faltaMat).find(Boolean)||null,
+  texto:d=>`Material: ${d.items.map(textoMat).join(', ')}`,
+  aplicar:(o,d)=>{o.tipo='hacer';marcar(o,'Material')},
+  html:d=>`${d.items.map((it,i)=>`<div class="box2"><div style="display:flex;align-items:center"><b style="flex:1">${it.cat==='malla'?'Malla':it.cat==='grapa'?'Grapadora':'Otro material'}</b><button class="step" data-fdel="${i}" aria-label="quitar">✕</button></div>
+     ${it.cat==='malla'?`<div class="note">Tipo</div><div class="seg">${btns(`items.${i}.tipo`,MALLAS,it.tipo)}</div><div class="note">Tamaño (cm) · puedes elegir varios</div><div class="seg">${multi(`items.${i}.tams`,MALLA_TAM,it.tams)}</div>${campo(`items.${i}.tamOtro`,it.tamOtro,"Otro tamaño, ej. 10×15 (separa con comas)")}`
+     :it.cat==='grapa'?`<div class="seg">${btns(`items.${i}.tipo`,GRAPAS,it.tipo,v=>v[0].toUpperCase()+v.slice(1))}</div>${campo(`items.${i}.med`,it.med,'Medida o carga (opcional), ej. 60 mm, 29 mm')}`
+     :`<div class="seg">${btns(`items.${i}.txt`,OTROS_MAT,it.txt)}</div>${campo(`items.${i}.txt`,OTROS_MAT.includes(it.txt)?'':it.txt,'Escribe el material')}`}</div>`).join('')}
+    <h2><span>Agregar</span></h2><div class="seg"><button data-fadd="malla">+ Malla</button><button data-fadd="grapa">+ Grapadora</button><button data-fadd="otro">+ Otro</button></div>`},
+ curaciones:{titulo:'🩹 Curaciones',corto:'frecuencia',
+  nuevo:()=>({cada:'24 h',sitio:''}),
+  falta:()=>null,
+  texto:d=>`Curaciones c/${d.cada}${d.sitio.trim()?' · '+d.sitio.trim():''}`,
+  aplicar:o=>{o.tipo='hacer'},
+  html:d=>`<h2><span>¿Cada cuándo?</span></h2><div class="seg">${btns('cada',CADA,d.cada,v=>'c/'+v)}</div>
+    <h2><span>¿Dónde? (opcional)</span></h2>${campo('sitio',d.sitio,'Herida quirúrgica, estoma, pie…')}`},
+ labs:{titulo:'🧪 Laboratorios de control',corto:'laboratorios y frecuencia',
+  nuevo:()=>({sel:[],otro:'',cada:'24 h'}),
+  falta:d=>(d.sel.length||d.otro.trim())?null:'Elige qué laboratorios se piden de control',
+  texto:d=>`Labs de control${d.cada==='una vez'?'':' c/'+d.cada}: ${[...d.sel,d.otro.trim()].filter(Boolean).join(', ')}`,
+  aplicar:o=>{o.tipo='estudio';o.fase=o.fase||'solicitado'},
+  html:d=>`<div class="seg"><button data-fpre="rutina">⟳ Rutina (${RUTINA.join(' ')})</button></div>
+    <h2><span>¿Cuáles?</span></h2><div class="seg">${multi('sel',LABS,d.sel)}</div>${campo('otro',d.otro,'Otro, ej. ferritina')}
+    <h2><span>¿Cada cuándo?</span></h2><div class="seg">${btns('cada',['una vez',...CADA],d.cada,v=>v==='una vez'?'Una vez':'c/'+v)}</div>`},
+ ic:{titulo:'📨 Interconsulta',corto:'servicio',
+  nuevo:()=>({serv:null,otro:'',motivo:''}),
+  falta:d=>!d.serv||(d.serv==='Otro'&&!d.otro.trim())?'Elige a qué servicio':null,
+  texto:d=>`Interconsulta a ${d.serv==='Otro'?d.otro.trim():d.serv}${d.motivo.trim()?': '+d.motivo.trim():''}`,
+  aplicar:o=>{o.tipo='esperando'},
+  html:d=>`<h2><span>¿A qué servicio?</span></h2><div class="seg">${btns('serv',SERVICIOS,d.serv)}</div>
+    ${d.serv==='Otro'?campo('otro',d.otro,'Escribe el servicio'):''}
+    <h2><span>Motivo (opcional)</span></h2>${campo('motivo',d.motivo,'Ej. control de glucosa, valoración preoperatoria')}`},
+ cirugia:{titulo:'🔪 Cirugía',corto:'abordaje (abierta o laparoscópica)',
+  nuevo:()=>({abordaje:null,proc:''}),
+  falta:d=>!d.abordaje?'Indica si es abierta o laparoscópica':null,
+  texto:d=>`Qx ${d.abordaje.toLowerCase()}${d.proc.trim()?': '+d.proc.trim():''}`,
+  aplicar:(o,d)=>{o.tipo='hacer';const b=bedOf(o.b);if(b)b.cx=d},
+  html:d=>`<h2><span>Abordaje</span></h2><div class="seg">${btns('abordaje',['Abierta','Laparoscópica'],d.abordaje)}</div>
+    <h2><span>Procedimiento (opcional)</span></h2>${campo('proc',d.proc,'Ej. colecistectomía, plastía inguinal')}`},
+};
+function detDe(t){
+  if(/^(cruce|cruzar)\b/i.test(t))return 'cruce';
+  if(/^((solicitud de|solicitar|pedir)\s+)?material\b/i.test(t))return 'material';
+  if(/^curaci/i.test(t))return 'curaciones';
+  if(/^((labs|laboratorios)( de)? control|rutina de lab)/i.test(t))return 'labs';
+  if(/^interconsulta/i.test(t))return 'ic';
+  if(/^(cirug[ií]a|qx programada)/i.test(t))return 'cirugia';
+  return null;
+}
+// Detalle por defecto cuando el formulario ya es válido vacío (curaciones c/24 h)
+const detInicial=k=>k&&!DET[k].falta(DET[k].nuevo())?DET[k].nuevo():undefined;
+function ponerDet(o,k,d){o.det=d;o.detK=k;o.t=DET[k].texto(d);DET[k].aplicar(o,d);return o}
+const getP=(o,p)=>p.split('.').reduce((a,k)=>a[k],o);
+const setP=(o,p,v)=>{const ks=p.split('.'),last=ks.pop();ks.reduce((a,k)=>a[k],o)[last]=v};
+let form=null;
+function abrirForm(kind,cama,d,onSave,onCancel){form={kind,cama,d:d?JSON.parse(JSON.stringify(d)):DET[kind].nuevo(),onSave,onCancel};pintarForm()}
+function notaForm(){const D=DET[form.kind],f=D.falta(form.d);return f?`⚠ ${f}`:`Quedará así: <b>${D.texto(form.d)}</b>`}
+function refrescarNota(){$('#fnota').innerHTML=notaForm();$('#fok').disabled=!!DET[form.kind].falta(form.d)}
+function pintarForm(){
+  const {kind,d,cama}=form;const D=DET[kind];
+  sheet(`<h3 style="margin:0 0 2px">${D.titulo} · ${camaTxt(cama)}</h3>${D.html(d)}
+  <div class="note" id="fnota">${notaForm()}</div>
+  <button class="btn" id="fok" ${D.falta(d)?'disabled':''}>Guardar</button><button class="btn sec" id="fcancel">Cancelar</button>`);
+}
+function guardarForm(){const {d,onSave}=form;form=null;onSave(d)}
+function cancelarForm(){const c=form.onCancel;form=null;c?c():closeSheet()}
+// Pendiente suelto con detalle (desde la ficha o la barra)
+function nuevoConDet(kind,cama,pre,volver){
+  abrirForm(kind,cama,pre,d=>{const b=bedOf(cama);
+    const o=ponerDet({id:nextId++,b:cama,t:'',tipo:'hacer',when:null,creado:new Date(),urg:false,who:null,done:false},kind,d);
+    tasks.push(o);toast(`${camaTxt(cama)}: ${o.t} · → Por asignar`);closeSheet();if(volver)bedSheet(cama);render()},
+    ()=>{closeSheet();if(volver)bedSheet(cama)});
+}
+// Lista inicial: lo de siempre + lo opcional que la cama sugiere
+function itemsPorDefecto(key,b){return PAQUETES[key].items.filter(i=>!i.op||(i.auto&&i.auto(b)))}
+function crearPaquete(cama,key,{who,urg=false,when}={},lista){
   const P=PAQUETES[key];const pid='pq'+(pqSeq++);const b=bedOf(cama);
-  const items=P.items.map((t,i)=>{const tipo=ESTUDIOS.has(t.split(' ')[0])?'estudio':'hacer';
-    const o={id:nextId++,b:cama,t,tipo,when:when||rel(60+i*5),urg,who:who===undefined?b.resp:who,done:false,pq:pid,pqNom:P.nombre};
-    if(tipo==='estudio')o.fase='solicitado';return o});
+  const items=(lista||itemsPorDefecto(key,b)).map((it,i)=>{const tipo=TIPO[it.tipo];
+    const o={id:nextId++,b:cama,t:it.t,tipo,when:when||null,creado:new Date(),urg,who:who===undefined?b.resp:who,done:false,pq:pid,pqNom:P.nombre};
+    if(tipo==='estudio')o.fase='solicitado';
+    {const k=it.detK||detDe(it.t),d=it.det||detInicial(k);if(d)ponerDet(o,k,d)}
+    return o});
   tasks.push(...items);return items;
 }
+// ---- armador de paquete: se ve, se quita, se activa y se agrega antes de crear
+let draft=null;
+function abrirPaquete(cama,key,opts={},volverACama=false){
+  const b=bedOf(cama);
+  draft={cama,key,opts,volverACama,rows:PAQUETES[key].items.map(i=>({...i,detK:detDe(i.t),det:detInicial(detDe(i.t)),on:!i.op||!!(i.auto&&i.auto(b))}))};
+  pintarPaquete();
+}
+function razon(i,b){if(!i.op||!(i.auto&&i.auto(b)))return'';return /años/.test(i.op)?` · tiene ${b.ed} años`:` · dx: ${b.dx}`}
+function pintarPaquete(){
+  const {cama,key,rows}=draft;const P=PAQUETES[key];const b=bedOf(cama);
+  const faltaDet=r=>r.on&&r.detK&&(!r.det||DET[r.detK].falta(r.det));
+  const row=(r,i)=>`<button class="opt ${r.on?'on':''}" data-row="${i}"><span class="ck">${r.on?'✓':''}</span><span>${r.det?DET[r.detK].texto(r.det):r.t}${r.op?`<small>${r.op}${razon(r,b)}</small>`:r.extra?'<small>agregado · toca para quitar</small>':''}${faltaDet(r)?'<small style="color:var(--warn)">⚠ falta especificar</small>':''}</span><span class="k">${r.tipo==='e'?'🧪 estudio':r.tipo==='w'?'⏳ esperando':'📝 nota / hacer'}</span></button>`+
+    (r.on&&r.detK?`<button class="btn sec" style="margin:-2px 0 8px;padding:7px" data-edrow="${i}">✏ ${r.det?'Cambiar':'Especificar'} ${DET[r.detK].corto}</button>`:'');
+  const faltan=rows.filter(faltaDet);
+  const ix=rows.map((r,i)=>[r,i]);
+  const fijos=ix.filter(([r])=>!r.op&&!r.extra), ops=ix.filter(([r])=>r.op), ext=ix.filter(([r])=>r.extra);
+  const ya=new Set(rows.map(r=>r.t.toLowerCase()));
+  const sug=l=>l.filter(x=>!ya.has(x.toLowerCase())).map(x=>`<button data-sug="${x}">+ ${x}</button>`).join('');
+  const n=rows.filter(r=>r.on).length;
+  sheet(`<h3 style="margin:0 0 2px">📦 ${P.nombre} · ${camaTxt(cama)}</h3><div class="note">${b.ini}${b.ed?` · ${b.ed} años`:''} · ${b.dx}</div>
+  <h2><span>Siempre</span><span>${fijos.filter(([r])=>r.on).length}/${fijos.length}</span></h2>${fijos.map(([r,i])=>row(r,i)).join('')}
+  ${ops.length?`<h2><span>Según el caso</span></h2>${ops.map(([r,i])=>row(r,i)).join('')}<div class="note">Se marcan solos cuando la cama lo sugiere (edad o diagnóstico). Revísalos.</div>`:''}
+  <h2><span>Agregar estudios o notas</span></h2>${P.extraNota?`<div class="note">${P.extraNota}</div>`:''}
+  ${ext.map(([r,i])=>row(r,i)).join('')}
+  <div class="addrow"><input id="pqadd" placeholder="Ej.: TAC abdomen, valoración por Uro…" autocomplete="off"><button id="pqaddb">+</button></div>
+  <div class="note">Estudios</div><div class="seg">${sug(EXTRAS.estudios)}</div>
+  <div class="note">Notas y valoraciones</div><div class="seg">${sug(EXTRAS.notas)}</div>
+  ${faltan.length?`<div class="note" style="color:var(--warn)">⚠ Falta especificar: ${faltan.map(r=>r.t).join(', ')}</div>`:''}
+  <button class="btn" id="pqok" ${n&&!faltan.length?'':'disabled'}>Crear ${n} pendiente${n===1?'':'s'}</button>`);
+}
+function editarFila(i){const r=draft.rows[i];abrirForm(r.detK,draft.cama,r.det,d=>{r.det=d;pintarPaquete()},()=>pintarPaquete())}
+function agregarExtra(txt){if(!txt.trim())return;const c=clasificar(txt);
+  if(draft.rows.some(r=>r.t.toLowerCase()===c.t.toLowerCase())){toast('Ya está en el paquete');return}
+  draft.rows.push({...c,extra:true,on:true});
+  if(c.detK)editarFila(draft.rows.length-1);else pintarPaquete();}
+function confirmarPaquete(){const {cama,key,opts,volverACama}=draft;const lista=draft.rows.filter(r=>r.on);
+  const it=crearPaquete(cama,key,{...opts,who:null},lista);
+  toast(`📦 ${camaTxt(cama)}: ${PAQUETES[key].nombre} · ${it.length} pendientes → Por asignar`);
+  closeSheet();if(volverACama)bedSheet(cama);render();}
 function seedPaquetes(){
-  const pre=crearPaquete('301','preqx',{});
+  const pre=crearPaquete('301','preqx',{});const P=t=>pre.find(x=>x.t===t);
   const f=(t,fase,minTomado)=>{t.fase=fase;if(fase!=='solicitado')t.tomadoAt=rel(-minTomado);if(fase==='revisado')t.done=true};
-  f(pre[0],'tomado',150);pre[0].when=rel(-180);           // TP TPT: tomado hace 2.5 h, sin revisar
-  f(pre[1],'revisado',300);pre[1].when=rel(-320);         // BH QS ES revisado
-  pre[2].when=rel(30);pre[2].urg=true;                    // Cruce
-  f(pre[3],'revisado',240);pre[3].when=rel(-260);         // EKG revisado
-  pre[5].when=rel(45);pre[5].urg=true;                    // Valoración preanestésica
-  pre[6].done=true;pre[6].when=rel(-90);                  // Consentimiento hecho
+  f(P('TP TPT'),'tomado',150);P('TP TPT').when=rel(-180);        // tomado hace 2.5 h, sin revisar
+  f(P('BH QS ES'),'revisado',300);P('BH QS ES').when=rel(-320);
+  f(P('Grupo y Rh'),'revisado',300);P('Grupo y Rh').when=rel(-320);
+  ponerDet(P('Cruce'),'cruce',{modo:'prog',grupo:'O+',pg:2,plaq:0,pfc:0});
+  f(P('EKG'),'revisado',240);P('EKG').when=rel(-260);
+  P('Valoración preanestésica').when=rel(45);P('Valoración preanestésica').urg=true;
+  P('Consentimiento informado').done=true;P('Consentimiento informado').when=rel(-90);
   crearPaquete('309','ingreso',{who:null,urg:true,when:rel(20)});
   const alta=crearPaquete('306','alta',{when:rel(90)});alta[0].done=true;alta[1].done=true;
+  ponerDet(tasks.find(t=>t.id===7),'cruce',{modo:'prog',grupo:'A+',pg:2,plaq:0,pfc:1});
+  ponerDet(tasks.find(t=>t.id===8),'material',{items:[{cat:'grapa',tipo:'lineal laparoscópica',med:'60 mm'},{cat:'otro',txt:'Clips'}]});
+  ponerDet(pre.find(x=>/^Cirug/.test(x.t)),'cirugia',{abordaje:'Laparoscópica',proc:'Colecistectomía'});
 }
 function parseQuick(s){
   s=s.trim();if(!s)return null;
   const m=s.match(/^(\S+)\s+(.+)$/);if(!m)return {err:'Escribe la cama y el pendiente'};
   const key=m[1].toLowerCase();
   const b=beds.find(x=>x.n.toLowerCase()===key)||beds.find(x=>x.n.toLowerCase().endsWith(' '+key));
-  if(!b)return {err:`No hay cama «${m[1]}» (prueba 301–309, U1, U2, M1, 214, 118)`};
+  if(!b)return {err:`No hay cama «${m[1]}» (prueba 301–309, U1, U2, M1, 401, 402)`};
   let rest=` ${m[2]} `;
-  const urg=/\s(\*|!|urg|urgente)(?=\s)/i.test(rest)||/\s\*\S/.test(rest);
-  rest=rest.replace(/\s(\*|!|urg|urgente)(?=\s)/gi,' ').replace(/\s\*(\S)/g,' $1');
+  // «ya» = urgente (también se aceptan *, ! y urg)
+  const urg=/\s(\*|!|ya|urg|urgente)(?=\s)/i.test(rest)||/\s\*\S/.test(rest);
+  rest=rest.replace(/\s(\*|!|ya|urg|urgente)(?=\s)/gi,' ').replace(/\s\*(\S)/g,' $1');
   let tipo='hacer';
   if(/^\s(esp|espera|esperar)\s/i.test(rest)){tipo='esperando';rest=rest.replace(/^\s(esp|espera|esperar)\s/i,' ')}
   else if(/^\s(preguntar|valoraci[oó]n|interconsulta)\s/i.test(rest))tipo='esperando';
-  let when=null;const h=rest.match(/\s(\d{1,2}):(\d{2})(?=\s)/);
-  if(h&&+h[1]<24&&+h[2]<60){when=at(+h[1],+h[2]);if(when<now)when.setDate(when.getDate()+1);rest=rest.replace(h[0],' ')}
+  // Hora a la que se necesita: 14:00, 13hrs, 13 hrs, 13h, 1pm, 7:30am, «a las 13hrs». Un número suelto no es hora.
+  let when=null;
+  const h=rest.match(/\s(?:a\s+las\s+)?(\d{1,2})(?::(\d{2}))?\s?(hrs?|h|horas|am|pm)(?=\s)/i)||rest.match(/\s(?:a\s+las\s+)?(\d{1,2}):(\d{2})(?=\s)/);
+  if(h){let hh=+h[1];const mm=+(h[2]||0);const suf=(h[3]||'').toLowerCase();
+    if(suf==='pm'&&hh<12)hh+=12;if(suf==='am'&&hh===12)hh=0;
+    if(hh<24&&mm<60){when=at(hh,mm);if(when<now)when.setDate(when.getDate()+1);rest=rest.replace(h[0],' ')}}
   const words=rest.trim().split(/\s+/).filter(Boolean).map(w=>ABREV[w.toLowerCase()]||w);
   if(!words.length)return {err:'Falta el pendiente'};
   if(words.length===1&&PAQUETES[words[0].toLowerCase()])return {b:b.n,paquete:words[0].toLowerCase(),urg,when};
+  const fk=detDe(words.join(' '));if(fk)return {b:b.n,form:fk,urg};
   if(tipo==='hacer'&&ESTUDIOS.has(words[0]))tipo='estudio';
   let t=words.join(' ');t=t.charAt(0).toUpperCase()+t.slice(1);
-  const r={b:b.n,t,when:when||rel(60),urg,who:b.resp,tipo,done:false};
+  const r={b:b.n,t,when,creado:new Date(),urg,who:null,tipo,done:false};
   if(tipo==='estudio')r.fase='solicitado';
   return r;
 }
 
 // ---------------- eventos ----------------
 function advance(t){
-  if(t.tipo!=='estudio'){t.done=!t.done;if(t.done)toast('Hecho ✓ · '+t.t);return}
-  if(t.fase==='solicitado'){t.fase='tomado';t.tomadoAt=new Date();toast(`🧪 Tomado. Te recuerdo revisar el resultado a las ${fmt(new Date(Date.now()+REVISAR_MIN*60000))}`)}
+  if(t.tipo!=='estudio'){t.done=!t.done;if(t.done){toast('Hecho ✓ · '+t.t);alTerminar(t)}return}
+  if(t.fase==='solicitado'){t.fase='tomado';t.tomadoAt=new Date();toast(`🧪 Tomado. Te recuerdo revisar el resultado a las ${fmt(new Date(Date.now()+revisarMin(t)*60000))}`)}
   else if(t.fase==='tomado'){t.fase='revisado';t.done=true;toast('🧪 Resultado revisado ✓')}
   else{t.fase='solicitado';t.done=false;delete t.tomadoAt;toast('Regresó a «solicitado»')}
 }
@@ -421,11 +656,32 @@ document.addEventListener('click',e=>{
   if(el=g('[data-role]')){role=el.dataset.role;document.querySelectorAll('.role button').forEach(b=>b.classList.toggle('on',b===el));tab=tabsByRole[role][0][0];render();return}
   if(el=g('[data-tab]')){tab=el.dataset.tab;render();return}
   if(el=g('[data-area]')){areaF=el.dataset.area;render();return}
+  if(g('#asgresp')){let n=0;tasks.filter(t=>!t.done&&!t.who).forEach(t=>{const r=(bedOf(t.b)||{}).resp;if(r){t.who=r;n++}});toast(`${n} pendientes asignados a su responsable de cama`);render();return}
   if(el=g('[data-asg]')){const t=tasks.find(x=>x.id==el.dataset.asg);t.who=el.dataset.to;toast(`Asignado a ${tm(t.who).nom} (${tm(t.who).rol}) · le llega aviso`);render();return}
   if(el=g('[data-ck]')){const t=tasks.find(x=>x.id==el.dataset.ck);advance(t);const open=openBed;render();if(open)bedSheet(open);return}
   if(el=g('[data-bed]')){bedSheet(el.dataset.bed);return}
   if(el=g('[data-tag]')){const b=bedOf(openBed);const k=el.dataset.tag;b.tags=b.tags.includes(k)?b.tags.filter(x=>x!==k):[...b.tags,k];if(!b.tags.length)b.tags=['Estable'];if(k!=='Estable'&&b.tags.length>1)b.tags=b.tags.filter(x=>x!=='Estable');bedSheet(b.n);render();return}
-  if(el=g('[data-pq]')){const it=crearPaquete(openBed,el.dataset.pq,{});toast(`📦 Paquete ${PAQUETES[el.dataset.pq].nombre}: ${it.length} pendientes`);bedSheet(openBed);render();return}
+  if(el=g('[data-pq]')){abrirPaquete(openBed,el.dataset.pq,{},true);return}
+  if(form){
+    if(el=g("[data-fk]")){setP(form.d,el.dataset.fk,el.dataset.fv);pintarForm();return}
+    if(el=g("[data-fx]")){const a=getP(form.d,el.dataset.fx),v=el.dataset.fv;setP(form.d,el.dataset.fx,a.includes(v)?a.filter(x=>x!==v):[...a,v]);pintarForm();return}
+    if(el=g("[data-fu]")){const k=el.dataset.fu;setP(form.d,k,Math.max(0,Math.min(20,getP(form.d,k)+(+el.dataset.d))));pintarForm();return}
+    if(el=g("[data-fadd]")){const c=el.dataset.fadd;form.d.items.push(c==="malla"?{cat:c,tipo:null,tams:[],tamOtro:""}:c==="grapa"?{cat:c,tipo:null,med:""}:{cat:c,txt:""});pintarForm();return}
+    if(el=g("[data-fdel]")){form.d.items.splice(+el.dataset.fdel,1);pintarForm();return}
+    if(el=g("[data-fpre]")){form.d.sel=[...new Set([...form.d.sel,...RUTINA])];pintarForm();return}
+    if(g('#fok')){guardarForm();return}
+    if(g('#fcancel')||g('#sx')||e.target.id==='sheet'){cancelarForm();return}
+  }
+  if(el=g('[data-edrow]')){editarFila(+el.dataset.edrow);return}
+  if(el=g('[data-suelto]')){const s=SUELTOS[+el.dataset.suelto];const b=bedOf(openBed);
+    if(s.det){nuevoConDet(s.det,b.n,null,true);return}
+    if(tasks.some(x=>x.b===b.n&&x.t===s.t&&!x.done)){toast('Ya está pendiente en esta cama');return}
+    tasks.push({id:nextId++,b:b.n,t:s.t,tipo:TIPO[s.tipo],when:null,creado:new Date(),urg:false,who:null,done:false});
+    toast(`${camaTxt(b.n)}: ${s.t}`);bedSheet(b.n);render();return}
+  if(el=g('[data-row]')){const i=+el.dataset.row;const r=draft.rows[i];if(r.extra)draft.rows.splice(i,1);else r.on=!r.on;pintarPaquete();return}
+  if(el=g('[data-sug]')){agregarExtra(el.dataset.sug);return}
+  if(g('#pqaddb')){agregarExtra($('#pqadd').value);return}
+  if(g('#pqok')){confirmarPaquete();return}
   if(el=g('[data-m]')){document.querySelectorAll('#mseg button').forEach(b=>b.classList.toggle('on',b===el));machote(el.dataset.m);return}
   if(g('#copy')){navigator.clipboard&&navigator.clipboard.writeText($('#mout').dataset.txt);toast('Nota copiada');return}
   if(g('#sx')||e.target.id==='sheet'){closeSheet();return}
@@ -435,16 +691,19 @@ document.addEventListener('click',e=>{
   if(g('#hreset')){handoff.accepted=false;render();return}
   if(g('#invite')){sheet(`<h3 style="margin:0">Invitar al equipo</h3><div class="note">El interno escanea y queda dentro del servicio como MIP. Un administrador lo aprueba. Sin correo ni contraseña.</div>${fakeQR()}<div class="center note">(QR de demostración)</div>`);return}
 });
+document.addEventListener('keydown',e=>{if(e.target.id==='pqadd'&&e.key==='Enter'){e.preventDefault();agregarExtra(e.target.value)}});
+document.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.ft;if(p&&form){setP(form.d,p,e.target.value);refrescarNota()}});
 document.addEventListener('input',e=>{if(e.target.id==='resumen'){const b=bedOf(openBed);b.resumen=e.target.value}});
 document.addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='qf'){
     const inp=$('#qi');const r=parseQuick(inp.value);if(!r)return;
     if(r.err){toast(r.err);return}
-    if(r.paquete){const it=crearPaquete(r.b,r.paquete,{urg:r.urg,when:r.when||undefined});inp.value='';toast(`📦 ${r.b}: paquete ${PAQUETES[r.paquete].nombre} · ${it.length} pendientes`);render();return}
+    if(r.paquete){inp.value='';abrirPaquete(r.b,r.paquete,{urg:r.urg,when:r.when||undefined});return}
+    if(r.form){inp.value='';nuevoConDet(r.form,r.b,r.form==='cruce'&&r.urg?{...DET.cruce.nuevo(),modo:'urg'}:null,false);return}
     tasks.push({id:nextId++,...r});inp.value='';
     const tipoTxt=r.tipo==='estudio'?'🧪 estudio':r.tipo==='esperando'?'⏳ esperando':'pendiente';
-    toast(`${r.b}: ${r.t} · ${fmt(r.when)} · ${tipoTxt}${r.urg?' · ★ urgente':''}`);render();
+    toast(`${camaTxt(r.b)}: ${r.t} · ${r.when?`para las ${fmt(r.when)}`:`🕐 ${fmt(new Date())}`} · ${tipoTxt}${r.urg?' · ★ urgente':''} · → Por asignar`);render();
   }
 });
 seedPaquetes();
