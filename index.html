@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Relevo · maqueta v1.2 (datos inventados)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Relevo · maqueta v1.3 (datos inventados)</title>
 <style>
 :root{
   --bg:#0f1115;--card:#181b22;--card2:#1f232c;--line:#2a2f3a;--tx:#e9ecf2;--mut:#8b93a3;
@@ -13,6 +13,9 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+/* Sin zoom: ni pellizco ni doble toque; 16 px en campos para que iOS no acerque al escribir */
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,textarea,select{font-size:16px!important}
 button{font:inherit;color:inherit;cursor:pointer}
 .app{max-width:440px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--bg)}
 @media(min-width:700px){body{padding:24px 0}.app{height:860px;border:1px solid var(--line);border-radius:28px;box-shadow:0 20px 60px #0008}}
@@ -111,6 +114,12 @@ textarea{width:100%;min-height:150px;background:#0b0d11;border:1px solid var(--l
 .box2 .step{background:var(--card)}
 .step{border:0;background:var(--card);border-radius:99px;width:34px;height:34px;font-weight:700;font-size:17px}
 .bed .n small{display:block;font-weight:400;font-size:11px;color:var(--mut)}
+.cf{position:absolute;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:8;padding:24px}
+.cf.on{display:flex}
+.cf .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px 12px;width:100%;max-width:360px}
+.cf h3{margin:0 0 6px;font-size:17px}
+.cf .btn.bad{background:var(--bad)}
+.whos{border:0;background:none;padding:0;color:#9db8ff;text-decoration:underline dotted;font-size:12px}
 .legend{font-size:11.5px;color:var(--mut);background:var(--card);border-radius:12px;padding:8px 10px;margin:4px 0 10px}
 @media print{
   body{background:#fff;padding:0}.app{border:0;box-shadow:none;max-width:none;height:auto;overflow:visible}
@@ -122,7 +131,7 @@ textarea{width:100%;min-height:150px;background:#0b0d11;border:1px solid var(--l
 </head>
 <body>
 <div class="app" id="app">
-  <div class="demo">MAQUETA v1.2 · pacientes inventados · «Relevo» es nombre de trabajo</div>
+  <div class="demo">MAQUETA v1.3 · pacientes inventados · «Relevo» es nombre de trabajo</div>
   <header>
     <h1>Cirugía General · Piso 3<small id="sub"></small></h1>
     <span class="lock" title="En la versión real los datos se cifran en el teléfono">🔒 cifrado aquí</span>
@@ -140,6 +149,7 @@ textarea{width:100%;min-height:150px;background:#0b0d11;border:1px solid var(--l
   </div>
   <nav id="nav"></nav>
   <div class="sheet" id="sheet"><div class="box" id="sbox"></div></div>
+  <div class="cf" id="cf"><div class="box" id="cfbox"></div></div>
 </div>
 
 <script>
@@ -203,7 +213,7 @@ const AL_TERMINAR=[
 function alTerminar(t){
   AL_TERMINAR.filter(r=>r.si.test(t.t)).forEach(r=>{
     if(tasks.some(x=>x.b===t.b&&x.t===r.crear.t&&!x.done))return; // no duplicar
-    const o={id:nextId++,b:t.b,t:r.crear.t,tipo:r.crear.tipo,when:rel(r.crear.enMin),urg:false,who:t.who,done:false,auto:true};
+    const o={id:nextId++,b:t.b,t:r.crear.t,tipo:r.crear.tipo,when:rel(r.crear.enMin),urg:false,who:[...ws(t)],done:false,auto:true};
     if(o.tipo==='estudio')o.fase='solicitado';
     tasks.push(o);setTimeout(()=>toast(`🫁 ${r.aviso} · ${camaTxt(t.b)}`),900);
   });
@@ -245,20 +255,26 @@ let tasks=[
  {id:6,b:'304',t:'Rx abdomen de pie',tipo:'estudio',fase:'solicitado',when:rel(60),urg:false,who:'R1b'},
  {id:7,b:'305',t:'Cruce',tipo:'estudio',fase:'solicitado',when:rel(180),urg:false,who:'R2'},
  {id:8,b:'301',t:'Material',tipo:'hacer',when:rel(90),urg:false,who:'R1a'},
- {id:9,b:'308',t:'Preguntar a Oncología plan de QT',tipo:'esperando',when:rel(240),urg:false,who:'R1a'},
+ {id:9,b:'308',t:'Preguntar a Oncología plan de QT',tipo:'esperando',when:rel(240),urg:false,who:['R1a','R2']},
  {id:10,b:'U2',t:'USG abdominal',tipo:'estudio',fase:'revisado',when:rel(-300),urg:false,who:'R2',done:true},
  {id:12,b:'309',t:'Valoración por MI',tipo:'esperando',when:rel(60),urg:false,who:null},
- {id:13,b:'M1',t:'Retirar sonda nasogástrica',tipo:'hacer',when:rel(-25),urg:false,who:'R1b'},
+ {id:13,b:'M1',t:'Retirar sonda nasogástrica',tipo:'hacer',when:rel(-25),urg:false,who:['R1b','MIP3']},
  {id:14,b:'402',t:'Hb control',tipo:'estudio',fase:'tomado',tomadoAt:rel(-200),when:rel(-240),urg:true,who:'R1b'},
  {id:15,b:'401',t:'Curación de herida',tipo:'hacer',when:at(8,0,1),urg:false,who:'MIP1',next:true},
 ];
-tasks.forEach(t=>{if(t.done===undefined)t.done=t.tipo==='estudio'?t.fase==='revisado':false});
+tasks.forEach(t=>{if(t.done===undefined)t.done=t.tipo==='estudio'?t.fase==='revisado':false;t.who=ws(t)});
 let openBed=null, nextId=100, role='res', tab='censo', areaF='Todas', handoff={accepted:false};
 
 // ---------------- utilidades ----------------
 const $=s=>document.querySelector(s);
 const fmt=d=>d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit',hour12:true}).replace(/\s?([ap])\.?\s?m\.?/i,(m,a)=>' '+a.toLowerCase()+'m');
 const tm=id=>team.find(x=>x.id===id)||{nom:'Sin asignar',rol:'—',c:'#888'};
+// Un pendiente puede tener varios asignados (lista); queda hecho cuando cualquiera lo marca
+function ws(t){return Array.isArray(t.who)?t.who:(t.who?[t.who]:[])}
+const nomCorto=id=>`${tm(id).nom} (${tm(id).rol})`;
+const listaNom=ids=>ids.map(nomCorto).join(', ').replace(/, ([^,]*)$/,' y $1');
+const yo=()=>role==='res'?me:role==='jefe'?jefe:'ADS';
+const puedeAsignar=()=>role!=='res';
 const bedOf=n=>beds.find(b=>b.n===n);
 // «Periféricas 401 · Gine»: área, número de cama y servicio, para saber dónde está y de quién es
 const camaTxt=n=>{const b=bedOf(n);return b&&b.serv?`Periféricas ${b.n} · ${b.serv}`:n};
@@ -275,20 +291,22 @@ function faseTxt(t){if(t.tipo!=='estudio')return'';
   if(t.fase==='tomado'){const lim=new Date(t.tomadoAt.getTime()+revisarMin(t)*60000);return sinRevisar(t)?`<span class="pill bad">🧪 Tomado · ¡resultado sin revisar!</span>`:`<span class="pill cy">🧪 Tomado · revisar a las ${fmt(lim)}</span>`}
   return `<span class="pill ok">🧪 Revisado</span>`}
 function taskHTML(t,showBed=true,assign=false){
-  const p=tm(t.who);
+  const w=ws(t);
   const tag=t.next?'<span class="pill acc">Sig. turno</span>':late(t)?(t.tipo==='estudio'?'<span class="pill bad">No tomado</span>':'<span class="pill bad">Vencido</span>'):'';
   const urg=t.urg?'<span class="pill warn">★ Urgente</span>':'';
   const wait=t.tipo==='esperando'?'<span class="pill vio">⏳ Esperando</span>':'';
   const ck=t.tipo==='estudio'?(t.fase==='solicitado'?'':t.fase==='tomado'?'½':'✓'):(t.done?'✓':'');
   const resp=(bedOf(t.b)||{}).resp;
-  const assignHTML=assign?`<div class="assign">${team.filter(m=>m.id!=='ADS').sort((a,b)=>(b.id===resp)-(a.id===resp)).map(m=>`<button data-asg="${t.id}" data-to="${m.id}"${m.id===resp?' style="border-color:var(--acc);color:#9db8ff"':''}>${m.id===resp?'★ ':''}${m.rol} ${m.nom.split(' ')[0]}</button>`).join('')}</div>`:'';
+  const assignHTML=assign?`<div class="assign">${team.filter(m=>m.id!=='ADS').sort((a,b)=>(b.id===resp)-(a.id===resp)).map(m=>`<button data-asg="${t.id}" data-to="${m.id}"${m.id===resp?' style="border-color:var(--acc);color:#9db8ff"':''}>${m.id===resp?'★ ':''}${m.rol} ${m.nom.split(' ')[0]}</button>`).join('')}<button data-asgopen="${t.id}" style="border-color:var(--vio);color:#c9a8ff">👥 Varios…</button></div>`:'';
+  const quien=w.length?(w.length>1?'👥 ':'')+listaNom(w):'Sin asignar';
+  const quienHTML=puedeAsignar()&&!assign&&!t.done?`<button class="whos" data-asgopen="${t.id}">${quien}</button>`:quien;
   return `<div class="task ${t.done?'done':''} ${alerta(t)?'late':t.tipo==='esperando'?'wait':''}">
    <button class="ck ${t.tipo==='estudio'?'fase-'+t.fase:''}" data-ck="${t.id}" aria-label="avanzar">${ck}</button>
    <div style="flex:1;min-width:0"><div class="t">${showBed?`<span style="color:var(--acc)">${camaTxt(t.b)}</span> · `:''}${t.t}</div>
-   <div class="s">${t.when?`⏰ para las ${fmt(t.when)}`:`🕐 ${fmt(t.creado||now)}`} · ${p.nom}${p.rol!=='—'?` (${p.rol})`:''}</div>
+   <div class="s">${t.when?`⏰ para las ${fmt(t.when)}`:`🕐 ${fmt(t.creado||now)}`} · ${quienHTML}${t.done&&t.doneBy&&w.length>1?` · ✓ lo marcó ${tm(t.doneBy).nom}`:''}</div>
    <div>${t.pq?`<span class="pill">📦 ${t.pqNom}</span>`:''}${t.auto?'<span class="pill acc">⚙ automático</span>':''}${urg}${wait}${faseTxt(t)}${tag}</div>${assignHTML}</div></div>`;
 }
-function counts(){const open=tasks.filter(t=>!t.done&&!t.next);return{late:open.filter(late).length,sinrev:tasks.filter(sinRevisar).length,wait:open.filter(t=>t.tipo==='esperando').length,pend:open.length,porAsig:open.filter(t=>!t.who).length}}
+function counts(){const open=tasks.filter(t=>!t.done&&!t.next);return{late:open.filter(late).length,sinrev:tasks.filter(sinRevisar).length,wait:open.filter(t=>t.tipo==='esperando').length,pend:open.length,porAsig:open.filter(t=>!ws(t).length).length}}
 
 // ---------------- vistas ----------------
 const tabsByRole={
@@ -331,11 +349,11 @@ function vPend(){
   <h2><span>Hechos</span></h2>${tasks.filter(t=>t.done).map(t=>taskHTML(t)).join('')}`;
 }
 function vDelegar(){
-  const pa=tasks.filter(t=>!t.done&&!t.who);
-  const load=team.filter(m=>m.id!=='ADS').map(m=>({m,n:tasks.filter(t=>t.who===m.id&&!t.done).length}));
+  const pa=tasks.filter(t=>!t.done&&!ws(t).length);
+  const load=team.filter(m=>m.id!=='ADS').map(m=>({m,n:tasks.filter(t=>ws(t).includes(m.id)&&!t.done).length}));
   const mx=Math.max(1,...load.map(x=>x.n));
   const conResp=pa.filter(t=>(bedOf(t.b)||{}).resp).length;
-  return `<p class="note">Todos capturan pendientes; tú los repartes. Todo lo que se captura nuevo cae aquí hasta que alguien lo asigne. ★ marca al responsable de la cama.</p>
+  return `<p class="note">Todos capturan pendientes; tú los repartes. Todo lo que se captura nuevo cae aquí hasta que alguien lo asigne. ★ marca al responsable de la cama. <b>👥 Varios…</b> lo asigna a más de uno: queda hecho cuando cualquiera lo marca. Para agregar o quitar gente después, toca los nombres en el pendiente.</p>
   <h2 class="${pa.length?'red':''}"><span>Por asignar</span><span>${pa.length}</span></h2>
   ${conResp?`<button class="btn sec" id="asgresp" style="margin:0 0 8px">Asignar ${conResp} a su responsable de cama</button>`:''}
   ${pa.sort((a,b)=>(b.urg-a.urg)||(horaDe(a)-horaDe(b))).map(t=>taskHTML(t,true,true)).join('')||'<p class="note">Todo asignado 👍</p>'}
@@ -389,7 +407,7 @@ function vPanel(){
 }
 function vEquipo(){
   return `<p class="note">Los residentes rotan cada mes y los internos cada 2 meses: entran escaneando un QR y salen con un toque. Administran: el adscrito, el jefe de residentes, el residente de mayor jerarquía de la guardia y el encargado de piso.</p>`+
-  team.filter(p=>p.id!=='ADS').map(p=>{const tt=tasks.filter(t=>t.who===p.id);const d=tt.filter(t=>t.done).length;const l=tt.filter(alerta).length;const bc=beds.filter(b=>b.resp===p.id).length;
+  team.filter(p=>p.id!=='ADS').map(p=>{const tt=tasks.filter(t=>ws(t).includes(p.id));const d=tt.filter(t=>t.done).length;const l=tt.filter(alerta).length;const bc=beds.filter(b=>b.resp===p.id).length;
    const pct=tt.length?Math.round(100*d/tt.length):0;
    return `<div class="mem">${av(p.id)}<div style="flex:1"><b>${p.nom}</b> <span class="pill">${p.rol}</span>${p.jefe?' <span class="pill acc">Jefe de guardia</span>':''}${p.jefeRes?' <span class="pill acc">Jefe de residentes</span>':''}${l?` <span class="pill bad">${l} alerta</span>`:''}
    <div class="note" style="margin:2px 0 0">${bc} cama(s) · ${d}/${tt.length} hechos</div><div class="bar"><i style="width:${pct}%"></i></div></div></div>`}).join('')+
@@ -544,7 +562,7 @@ function cancelarForm(){const c=form.onCancel;form=null;c?c():closeSheet()}
 // Pendiente suelto con detalle (desde la ficha o la barra)
 function nuevoConDet(kind,cama,pre,volver){
   abrirForm(kind,cama,pre,d=>{const b=bedOf(cama);
-    const o=ponerDet({id:nextId++,b:cama,t:'',tipo:'hacer',when:null,creado:new Date(),urg:false,who:null,done:false},kind,d);
+    const o=ponerDet({id:nextId++,b:cama,t:'',tipo:'hacer',when:null,creado:new Date(),urg:false,who:[],done:false},kind,d);
     tasks.push(o);toast(`${camaTxt(cama)}: ${o.t} · → Por asignar`);closeSheet();if(volver)bedSheet(cama);render()},
     ()=>{closeSheet();if(volver)bedSheet(cama)});
 }
@@ -553,7 +571,7 @@ function itemsPorDefecto(key,b){return PAQUETES[key].items.filter(i=>!i.op||(i.a
 function crearPaquete(cama,key,{who,urg=false,when}={},lista){
   const P=PAQUETES[key];const pid='pq'+(pqSeq++);const b=bedOf(cama);
   const items=(lista||itemsPorDefecto(key,b)).map((it,i)=>{const tipo=TIPO[it.tipo];
-    const o={id:nextId++,b:cama,t:it.t,tipo,when:when||null,creado:new Date(),urg,who:who===undefined?b.resp:who,done:false,pq:pid,pqNom:P.nombre};
+    const o={id:nextId++,b:cama,t:it.t,tipo,when:when||null,creado:new Date(),urg,who:ws({who:who===undefined?b.resp:who}),done:false,pq:pid,pqNom:P.nombre};
     if(tipo==='estudio')o.fase='solicitado';
     {const k=it.detK||detDe(it.t),d=it.det||detInicial(k);if(d)ponerDet(o,k,d)}
     return o});
@@ -639,26 +657,71 @@ function parseQuick(s){
   const fk=detDe(words.join(' '));if(fk)return {b:b.n,form:fk,urg};
   if(tipo==='hacer'&&ESTUDIOS.has(words[0]))tipo='estudio';
   let t=words.join(' ');t=t.charAt(0).toUpperCase()+t.slice(1);
-  const r={b:b.n,t,when,creado:new Date(),urg,who:null,tipo,done:false};
+  const r={b:b.n,t,when,creado:new Date(),urg,who:[],tipo,done:false};
   if(tipo==='estudio')r.fase='solicitado';
   return r;
 }
 
+// ---------------- confirmación «¿Seguro?» ----------------
+let cfFn=null;
+function confirmar({titulo,msg,ok='Sí',peligro=false},fn){
+  cfFn=fn;$('#cfbox').innerHTML=`<h3>${titulo}</h3><div class="note" style="font-size:13.5px">${msg}</div>
+  <button class="btn ${peligro?'bad':''}" id="cfok">${ok}</button><button class="btn sec" id="cfno">Cancelar</button>`;
+  $('#cf').classList.add('on');
+}
+function cerrarCf(){$('#cf').classList.remove('on');cfFn=null}
+// «Marcar hecho»: tareas que se cierran, o estudios que pasan de tomado a revisado
+const cierra=t=>!t.done&&(t.tipo!=='estudio'||t.fase==='tomado');
+// ---------------- asignar a varios ----------------
+let asg=null;
+function abrirAsignar(id){const t=tasks.find(x=>x.id==id);asg={id:t.id,sel:[...ws(t)],volver:openBed};pintarAsignar()}
+function pintarAsignar(){
+  const t=tasks.find(x=>x.id==asg.id);const resp=(bedOf(t.b)||{}).resp;
+  const gente=team.filter(m=>m.id!=='ADS').sort((a,b)=>(b.id===resp)-(a.id===resp));
+  const n=asg.sel.length;
+  sheet(`<h3 style="margin:0 0 2px">👥 Asignar · ${camaTxt(t.b)}</h3><div class="note">${t.t}</div>
+  <div class="note">Elige a uno o a varios. Les llega el aviso a todos y <b>queda hecho cuando cualquiera lo marca</b>. ★ = responsable de la cama.</div>
+  ${gente.map(m=>{const on=asg.sel.includes(m.id);return `<button class="opt ${on?'on':''}" data-asgm="${m.id}"><span class="ck">${on?'✓':''}</span>${av(m.id,28)}<span>${m.id===resp?'★ ':''}${m.nom}<small>${m.rol}${m.jefe?' · jefe de guardia':''}</small></span><span class="k">${tasks.filter(x=>ws(x).includes(m.id)&&!x.done).length} pend.</span></button>`}).join('')}
+  <button class="btn" id="asgok">${n?`Asignar a ${n}`:'Dejar sin asignar'}</button><button class="btn sec" id="asgcancel">Cancelar</button>`);
+}
+function cerrarAsignar(){const v=asg&&asg.volver;asg=null;closeSheet();if(v)bedSheet(v)}
+function guardarAsignar(){
+  const t=tasks.find(x=>x.id==asg.id);const antes=ws(t),nuevo=[...asg.sel];
+  const quitados=antes.filter(x=>!nuevo.includes(x)),agregados=nuevo.filter(x=>!antes.includes(x));
+  const aplicar=()=>{t.who=nuevo;cerrarAsignar();render();
+    toast(!nuevo.length?'Sin asignar · regresó a «Por asignar»':agregados.length&&!quitados.length?`Asignado a ${listaNom(agregados)} · le${agregados.length>1?'s':''} llega aviso`:`Ahora: ${listaNom(nuevo)}`)};
+  if(!quitados.length){aplicar();return}
+  confirmar({titulo:'¿Quitar asignación?',peligro:true,ok:`Sí, quitar a ${quitados.length>1?quitados.length:tm(quitados[0]).nom}`,
+    msg:`Vas a quitar a <b>${listaNom(quitados)}</b> de «${t.t}» (${camaTxt(t.b)}). ${nuevo.length?`Queda${nuevo.length>1?'n':''} ${listaNom(nuevo)}.`:'El pendiente <b>regresa a «Por asignar»</b>.'} Le${quitados.length>1?'s':''} llega aviso.`},aplicar);
+}
+
 // ---------------- eventos ----------------
 function advance(t){
-  if(t.tipo!=='estudio'){t.done=!t.done;if(t.done){toast('Hecho ✓ · '+t.t);alTerminar(t)}return}
+  if(t.tipo!=='estudio'){t.done=!t.done;if(t.done){t.doneBy=yo();toast('Hecho ✓ · '+t.t);alTerminar(t)}else delete t.doneBy;return}
   if(t.fase==='solicitado'){t.fase='tomado';t.tomadoAt=new Date();toast(`🧪 Tomado. Te recuerdo revisar el resultado a las ${fmt(new Date(Date.now()+revisarMin(t)*60000))}`)}
-  else if(t.fase==='tomado'){t.fase='revisado';t.done=true;toast('🧪 Resultado revisado ✓')}
-  else{t.fase='solicitado';t.done=false;delete t.tomadoAt;toast('Regresó a «solicitado»')}
+  else if(t.fase==='tomado'){t.fase='revisado';t.done=true;t.doneBy=yo();toast('🧪 Resultado revisado ✓')}
+  else{t.fase='solicitado';t.done=false;delete t.tomadoAt;delete t.doneBy;toast('Regresó a «solicitado»')}
 }
 document.addEventListener('click',e=>{
   const g=s=>e.target.closest(s);let el;
+  if($('#cf').classList.contains('on')){if(g('#cfok')){const f=cfFn;cerrarCf();f&&f()}else if(g('#cfno')||e.target.id==='cf')cerrarCf();return}
   if(el=g('[data-role]')){role=el.dataset.role;document.querySelectorAll('.role button').forEach(b=>b.classList.toggle('on',b===el));tab=tabsByRole[role][0][0];render();return}
   if(el=g('[data-tab]')){tab=el.dataset.tab;render();return}
   if(el=g('[data-area]')){areaF=el.dataset.area;render();return}
-  if(g('#asgresp')){let n=0;tasks.filter(t=>!t.done&&!t.who).forEach(t=>{const r=(bedOf(t.b)||{}).resp;if(r){t.who=r;n++}});toast(`${n} pendientes asignados a su responsable de cama`);render();return}
-  if(el=g('[data-asg]')){const t=tasks.find(x=>x.id==el.dataset.asg);t.who=el.dataset.to;toast(`Asignado a ${tm(t.who).nom} (${tm(t.who).rol}) · le llega aviso`);render();return}
-  if(el=g('[data-ck]')){const t=tasks.find(x=>x.id==el.dataset.ck);advance(t);const open=openBed;render();if(open)bedSheet(open);return}
+  if(g('#asgresp')){const ls=tasks.filter(t=>!t.done&&!ws(t).length&&(bedOf(t.b)||{}).resp);const por={};ls.forEach(t=>{const r=bedOf(t.b).resp;por[r]=(por[r]||0)+1});
+    confirmar({titulo:`¿Asignar ${ls.length} pendientes?`,ok:'Sí, asignar todo',msg:`Cada uno se va al responsable de su cama:<br>${Object.entries(por).map(([id,n])=>`• ${nomCorto(id)}: <b>${n}</b>`).join('<br>')}${tasks.some(t=>!t.done&&!ws(t).length&&!(bedOf(t.b)||{}).resp)?'<br><br>Los de camas sin responsable se quedan en «Por asignar».':''}`},
+      ()=>{ls.forEach(t=>{t.who=[bedOf(t.b).resp]});toast(`${ls.length} pendientes asignados a su responsable de cama`);render()});return}
+  if(el=g('[data-asg]')){const t=tasks.find(x=>x.id==el.dataset.asg);t.who=[el.dataset.to];toast(`Asignado a ${nomCorto(el.dataset.to)} · le llega aviso`);render();return}
+  if(asg){
+    if(el=g('[data-asgm]')){const id=el.dataset.asgm;asg.sel=asg.sel.includes(id)?asg.sel.filter(x=>x!==id):[...asg.sel,id];pintarAsignar();return}
+    if(g('#asgok')){guardarAsignar();return}
+    if(g('#asgcancel')||g('#sx')||e.target.id==='sheet'){cerrarAsignar();return}
+    return}
+  if(el=g('[data-asgopen]')){abrirAsignar(el.dataset.asgopen);return}
+  if(el=g('[data-ck]')){const t=tasks.find(x=>x.id==el.dataset.ck);const open=openBed;const go=()=>{advance(t);render();if(open)bedSheet(open)};
+    if(!cierra(t)){go();return}
+    const w=ws(t);confirmar({titulo:t.tipo==='estudio'?'¿Resultado revisado?':'¿Marcar como hecho?',ok:t.tipo==='estudio'?'Sí, ya lo revisé':'Sí, está hecho',
+      msg:`<b>${camaTxt(t.b)}</b> · ${t.t}${w.length>1?`<br><br>Está asignado a ${listaNom(w)}: <b>queda hecho para todos</b>.`:''}`},go);return}
   if(el=g('[data-bed]')){bedSheet(el.dataset.bed);return}
   if(el=g('[data-tag]')){const b=bedOf(openBed);const k=el.dataset.tag;b.tags=b.tags.includes(k)?b.tags.filter(x=>x!==k):[...b.tags,k];if(!b.tags.length)b.tags=['Estable'];if(k!=='Estable'&&b.tags.length>1)b.tags=b.tags.filter(x=>x!=='Estable');bedSheet(b.n);render();return}
   if(el=g('[data-pq]')){abrirPaquete(openBed,el.dataset.pq,{},true);return}
@@ -676,7 +739,7 @@ document.addEventListener('click',e=>{
   if(el=g('[data-suelto]')){const s=SUELTOS[+el.dataset.suelto];const b=bedOf(openBed);
     if(s.det){nuevoConDet(s.det,b.n,null,true);return}
     if(tasks.some(x=>x.b===b.n&&x.t===s.t&&!x.done)){toast('Ya está pendiente en esta cama');return}
-    tasks.push({id:nextId++,b:b.n,t:s.t,tipo:TIPO[s.tipo],when:null,creado:new Date(),urg:false,who:null,done:false});
+    tasks.push({id:nextId++,b:b.n,t:s.t,tipo:TIPO[s.tipo],when:null,creado:new Date(),urg:false,who:[],done:false});
     toast(`${camaTxt(b.n)}: ${s.t}`);bedSheet(b.n);render();return}
   if(el=g('[data-row]')){const i=+el.dataset.row;const r=draft.rows[i];if(r.extra)draft.rows.splice(i,1);else r.on=!r.on;pintarPaquete();return}
   if(el=g('[data-sug]')){agregarExtra(el.dataset.sug);return}
@@ -691,6 +754,9 @@ document.addEventListener('click',e=>{
   if(g('#hreset')){handoff.accepted=false;render();return}
   if(g('#invite')){sheet(`<h3 style="margin:0">Invitar al equipo</h3><div class="note">El interno escanea y queda dentro del servicio como MIP. Un administrador lo aprueba. Sin correo ni contraseña.</div>${fakeQR()}<div class="center note">(QR de demostración)</div>`);return}
 });
+// Bloquear el zoom en iPhone: Safari ignora user-scalable=no, así que se cancela el gesto de pellizco
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 document.addEventListener('keydown',e=>{if(e.target.id==='pqadd'&&e.key==='Enter'){e.preventDefault();agregarExtra(e.target.value)}});
 document.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.ft;if(p&&form){setP(form.d,p,e.target.value);refrescarNota()}});
 document.addEventListener('input',e=>{if(e.target.id==='resumen'){const b=bedOf(openBed);b.resumen=e.target.value}});
