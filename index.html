@@ -88,13 +88,13 @@ textarea{width:100%;min-height:150px;background:#0b0d11;border:1px solid var(--l
 .assign{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .assign button{border:1px solid var(--line);background:var(--card2);border-radius:99px;padding:3px 9px;font-size:12px}
 .paper{background:#fff;color:#111;border-radius:10px;padding:14px 14px 10px;font:12px/1.5 "Segoe Print","Comic Sans MS","Bradley Hand",cursive}
-.paper h3{margin:0 0 2px;font-size:15px;text-align:center;font-family:inherit}
-.paper .dt{text-align:center;font-size:11px;margin-bottom:8px;color:#444}
-.paper .area{font-weight:700;text-decoration:underline;margin:8px 0 2px;break-after:avoid}
+.paper .dt{text-align:right;font-size:15px;margin:0 6px 10px}
+.paper .area{font-size:10px;color:#666;text-transform:uppercase;letter-spacing:.05em;margin:8px 0 2px;break-after:avoid}
 .paper .cols{columns:2;column-gap:16px;column-rule:1px solid #ccc}
 .paper .ln{break-inside:avoid;margin-bottom:4px}
 .paper .ln b{font-family:system-ui,sans-serif}
-.paper .x{text-decoration:line-through;color:#888}
+.paper .pq{font-weight:700}
+.paper .ln.vac{min-height:2.4em;border-bottom:1px dotted #bbb}
 .toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:var(--ok);color:#04220f;font-weight:700;padding:8px 14px;border-radius:99px;font-size:13px;display:none;z-index:9;max-width:92%;text-align:center}
 .note{font-size:12px;color:var(--mut);margin:6px 0}
 .legend{font-size:11.5px;color:var(--mut);background:var(--card);border-radius:12px;padding:8px 10px;margin:4px 0 10px}
@@ -122,7 +122,7 @@ textarea{width:100%;min-height:150px;background:#0b0d11;border:1px solid var(--l
   <main id="main"></main>
   <div class="quick" id="quick">
     <form id="qf"><input id="qi" placeholder="305 bh qs tp 14:00 *" autocomplete="off"><button>+</button></form>
-    <div class="hint">Cama + pendiente (+ hora, <b>*</b> o <b>!</b> = urgente). <b>esp</b> = esperando a otro servicio. Ej: <b>U2 esp valoración nefro</b></div>
+    <div class="hint">Cama + pendiente (+ hora, <b>*</b> o <b>!</b> = urgente). <b>esp</b> = esperando. <b>ingreso</b>, <b>preqx</b>, <b>postqx</b>, <b>alta</b> = paquete. Ej: <b>304 ingreso</b></div>
   </div>
   <nav id="nav"></nav>
   <div class="sheet" id="sheet"><div class="box" id="sbox"></div></div>
@@ -149,6 +149,12 @@ const team=[
 ];
 const me='R1a', jefe='R3';
 const TAGS=['Ingreso','Vigilancia','Grave','Qx hoy','Mañana Qx · cruzar','PostQx','Material','Alta','Estable'];
+const PAQUETES={ // ejemplos: cada servicio arma los suyos
+ ingreso:{nombre:'Ingreso',items:['Nota de ingreso','BH QS ES','EKG','Rx tórax','Indicaciones de ingreso']},
+ preqx:{nombre:'PreQx',items:['TP TPT','BH QS ES','Cruce','EKG','Rx tórax','Valoración preanestésica','Consentimiento informado']},
+ postqx:{nombre:'PostQx',items:['Nota postQx','BH control','Revisar herida y drenajes']},
+ alta:{nombre:'Alta',items:['Nota de egreso','Receta / combo','Cita a CE','Rx control']},
+};
 const tagCls={Grave:'bad',Vigilancia:'warn','Qx hoy':'vio','Mañana Qx · cruzar':'vio',PostQx:'vio',Material:'cy',Alta:'acc',Ingreso:'ok',Estable:''};
 let beds=[
  {n:'301',area:'Piso',ini:'A.G.S.',ed:72,sx:'M',dx:'Colecistitis aguda litiásica',dia:3,tags:['Qx hoy','Material'],resp:'R1a'},
@@ -175,17 +181,13 @@ Gastos: drenaje 120 ml serohemático; estoma funcional
 Balance: +1,200
 Ventilador: AC VT 450 PEEP 8 FiO2 40% · gaso pH 7.32 pCO2 38`;
 let tasks=[
- {id:1,b:'301',t:'Nota preQx y consentimiento',tipo:'hacer',when:rel(40),urg:true,who:'R1a'},
- {id:2,b:'301',t:'TP TPT',tipo:'estudio',fase:'tomado',tomadoAt:rel(-150),when:rel(-180),urg:false,who:'R1a'},
  {id:3,b:'U1',t:'Gasometría control',tipo:'estudio',fase:'solicitado',when:rel(-30),urg:true,who:'R3'},
  {id:4,b:'U1',t:'Valoración por Nefrología',tipo:'esperando',when:rel(120),urg:false,who:'R3'},
  {id:5,b:'302',t:'BH QS',tipo:'estudio',fase:'tomado',tomadoAt:rel(-40),when:rel(-60),urg:false,who:'MIP1'},
  {id:6,b:'304',t:'Rx abdomen de pie',tipo:'estudio',fase:'solicitado',when:rel(60),urg:false,who:'R1b'},
  {id:7,b:'305',t:'Cruzar 2 paquetes globulares',tipo:'hacer',when:rel(180),urg:false,who:'R2'},
- {id:8,b:'306',t:'Alta: cita a CE, combo, Rx control',tipo:'hacer',when:rel(90),urg:false,who:'MIP3'},
  {id:9,b:'308',t:'Preguntar a Oncología plan de QT',tipo:'esperando',when:rel(240),urg:false,who:'R1a'},
  {id:10,b:'U2',t:'USG abdominal',tipo:'estudio',fase:'revisado',when:rel(-300),urg:false,who:'R2',done:true},
- {id:11,b:'309',t:'BH QS ES TP TPT',tipo:'estudio',fase:'solicitado',when:rel(20),urg:true,who:null},
  {id:12,b:'309',t:'Valoración por MI',tipo:'esperando',when:rel(60),urg:false,who:null},
  {id:13,b:'M1',t:'Retirar sonda nasogástrica',tipo:'hacer',when:rel(-25),urg:false,who:'R1b'},
  {id:14,b:'Trauma 118',t:'Hb control',tipo:'estudio',fase:'tomado',tomadoAt:rel(-200),when:rel(-240),urg:true,who:'R1b'},
@@ -221,7 +223,7 @@ function taskHTML(t,showBed=true,assign=false){
    <button class="ck ${t.tipo==='estudio'?'fase-'+t.fase:''}" data-ck="${t.id}" aria-label="avanzar">${ck}</button>
    <div style="flex:1;min-width:0"><div class="t">${showBed?`<span style="color:var(--acc)">${t.b}</span> · `:''}${t.t}</div>
    <div class="s">${fmt(t.when)} · ${p.nom}${p.rol!=='—'?` (${p.rol})`:''}</div>
-   <div>${urg}${wait}${faseTxt(t)}${tag}</div>${assignHTML}</div></div>`;
+   <div>${t.pq?`<span class="pill">📦 ${t.pqNom}</span>`:''}${urg}${wait}${faseTxt(t)}${tag}</div>${assignHTML}</div></div>`;
 }
 function counts(){const open=tasks.filter(t=>!t.done&&!t.next);return{late:open.filter(late).length,sinrev:tasks.filter(sinRevisar).length,wait:open.filter(t=>t.tipo==='esperando').length,pend:open.length,porAsig:open.filter(t=>!t.who).length}}
 
@@ -286,16 +288,25 @@ function vEntrega(){
 }
 function lineHTML(b){
   const bt=tasks.filter(t=>t.b===b.n&&!t.next);
-  const parts=bt.map(t=>{const star=t.urg?'*':'';const txt=t.tipo==='esperando'?`espera ${t.t.replace(/^Valoración por /i,'valoración ')}`:t.t;
-    const box=t.done?'☑':t.tipo==='estudio'&&t.fase==='tomado'?'◐':'☐';
-    return `<span class="${t.done?'x':''}">${star}${txt} ${box}</span>`}).join(', ');
-  const st=b.tags.filter(x=>x!=='Estable').join(', ');
-  return `<div class="ln"><b>${b.n}:</b> ${st?`<u>${st}</u>${parts?' — ':''}`:''}${parts||(st?'':'—')}</div>`;
+  const box=t=>t.done?'☒':t.tipo==='estudio'&&t.fase==='tomado'?'◐':'☐';
+  const item=t=>{const txt=t.tipo==='esperando'&&/^Valoración por /i.test(t.t)?`espera ${t.t.replace(/^Valoración por /i,'valoración ')}`:t.t;return `${t.urg?'*':''}${txt} ${box(t)}`};
+  const seen=new Set(), parts=[];
+  bt.forEach(t=>{
+    if(!t.pq){parts.push(item(t));return}
+    if(seen.has(t.pq))return;seen.add(t.pq);
+    const g=bt.filter(x=>x.pq===t.pq);
+    parts.push(`<span class="pq">${t.pqNom} ${g.every(x=>x.done)?'☒':'☐'}</span> ${g.map(item).join(', ')}`);
+  });
+  const pqNoms=bt.filter(t=>t.pq).map(t=>t.pqNom.toLowerCase());
+  const st=b.tags.filter(x=>x!=='Estable'&&!pqNoms.includes(x.toLowerCase()));
+  const loose=parts.filter(x=>!x.startsWith('<span class="pq">')), pqs=parts.filter(x=>x.startsWith('<span class="pq">'));
+  const body=[...st,...pqs,...loose].join(', ');
+  return `<div class="ln${body?'':' vac'}"><b>${b.n}.–</b> ${body}</div>`;
 }
 function vHoja(){
-  const d=now.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
-  return `<p class="note noprint">Su hoja de siempre: una línea por cama con estado y pendientes con casilla, a dos columnas. Se arma sola con lo que captura el equipo y se imprime desde cualquier computadora del hospital. ◐ = estudio tomado, falta revisar el resultado.</p>
-  <div class="paper"><h3>Pase de visita</h3><div class="dt">${d} · Cirugía General · Guardia B</div>
+  const d=now.toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit',year:'numeric'});
+  return `<p class="note noprint">Su hoja: la fecha arriba a la derecha y una línea por cama (<b>todas</b>, también las vacías, con espacio para escribir a mano). Cada pendiente con su casilla: ☒ hecho, ◐ estudio tomado sin revisar, * urgente. Los paquetes llevan su propia casilla, como «Ingreso ☐». Se imprime desde cualquier computadora del hospital.</p>
+  <div class="paper"><div class="dt">${d}</div>
   <div class="cols">${AREAS.map(a=>{const bs=beds.filter(b=>b.area===a);return bs.length?`<div class="area">${a}</div>`+bs.map(lineHTML).join(''):''}).join('')}</div></div>
   <button class="btn noprint" onclick="window.print()">🖨️ Imprimir</button>`;
 }
@@ -327,6 +338,8 @@ function bedSheet(n){
   sheet(`<h3 style="margin:0 0 2px">${b.area} · cama ${b.n} · ${b.ini}</h3><div class="note">${b.ed?`${b.ed} ${b.sx==='M'?'masc.':'fem.'} · día ${b.dia} · `:''}${b.dx}<br>Responsable: ${tm(b.resp).nom}${b.resp?` (${tm(b.resp).rol})`:''}</div>
   <h2><span>Estado (puedes marcar varios)</span></h2><div class="seg">${TAGS.map(k=>`<button data-tag="${k}" class="${b.tags.includes(k)?'on':''}">${k}</button>`).join('')}</div>
   <h2><span>Pendientes</span></h2>${bt.map(t=>taskHTML(t,false)).join('')||'<p class="note">Sin pendientes</p>'}
+  <h2><span>Agregar paquete</span></h2><div class="seg">${Object.entries(PAQUETES).map(([k,p])=>`<button data-pq="${k}" title="${p.items.join(', ')}">📦 ${p.nombre}</button>`).join('')}</div>
+  <div class="note">Un toque crea todos sus pendientes. También desde la barra: <b>${b.n.split(' ').pop().toLowerCase()} ingreso</b>, <b>preqx</b>, <b>postqx</b> o <b>alta</b>. Son ejemplos: cada servicio arma los suyos.</div>
   <h2><span>Resumen para el pase de visita</span></h2>
   <textarea id="resumen" placeholder="Antecedentes:&#10;Qx (qué se hizo / qué se hará):&#10;Labs:&#10;SV (últ. 3):&#10;Glucemias:&#10;Gastos (drenajes, estoma, uresis):&#10;Balance:&#10;Ventilador / gaso:&#10;EF:">${b.resumen||''}</textarea>
   <div class="note">Texto libre en la v1. Lo estructurado (SV y glucemias en tabla) vendría después.</div>
@@ -352,6 +365,26 @@ function fakeQR(){
 // ---------------- captura rápida ----------------
 const ABREV={bh:'BH',qs:'QS',es:'ES',pfh:'PFH',tp:'TP',tpt:'TPT',ego:'EGO',usg:'USG',tac:'TAC',rx:'Rx',gaso:'Gasometría',ekg:'EKG',hd:'Hemodiálisis',postqx:'postQx',preqx:'preQx',vpo:'VPO',qx:'Qx',mi:'MI',orl:'ORL',ce:'CE',labs:'Labs',hb:'Hb'};
 const ESTUDIOS=new Set(['BH','QS','ES','PFH','TP','TPT','EGO','USG','TAC','Rx','Gasometría','EKG','Labs','Hb','Cultivo','Hemocultivo']);
+let pqSeq=1;
+function crearPaquete(cama,key,{who,urg=false,when}={}){
+  const P=PAQUETES[key];const pid='pq'+(pqSeq++);const b=bedOf(cama);
+  const items=P.items.map((t,i)=>{const tipo=ESTUDIOS.has(t.split(' ')[0])?'estudio':'hacer';
+    const o={id:nextId++,b:cama,t,tipo,when:when||rel(60+i*5),urg,who:who===undefined?b.resp:who,done:false,pq:pid,pqNom:P.nombre};
+    if(tipo==='estudio')o.fase='solicitado';return o});
+  tasks.push(...items);return items;
+}
+function seedPaquetes(){
+  const pre=crearPaquete('301','preqx',{});
+  const f=(t,fase,minTomado)=>{t.fase=fase;if(fase!=='solicitado')t.tomadoAt=rel(-minTomado);if(fase==='revisado')t.done=true};
+  f(pre[0],'tomado',150);pre[0].when=rel(-180);           // TP TPT: tomado hace 2.5 h, sin revisar
+  f(pre[1],'revisado',300);pre[1].when=rel(-320);         // BH QS ES revisado
+  pre[2].when=rel(30);pre[2].urg=true;                    // Cruce
+  f(pre[3],'revisado',240);pre[3].when=rel(-260);         // EKG revisado
+  pre[5].when=rel(45);pre[5].urg=true;                    // Valoración preanestésica
+  pre[6].done=true;pre[6].when=rel(-90);                  // Consentimiento hecho
+  crearPaquete('309','ingreso',{who:null,urg:true,when:rel(20)});
+  const alta=crearPaquete('306','alta',{when:rel(90)});alta[0].done=true;alta[1].done=true;
+}
 function parseQuick(s){
   s=s.trim();if(!s)return null;
   const m=s.match(/^(\S+)\s+(.+)$/);if(!m)return {err:'Escribe la cama y el pendiente'};
@@ -368,6 +401,7 @@ function parseQuick(s){
   if(h&&+h[1]<24&&+h[2]<60){when=at(+h[1],+h[2]);if(when<now)when.setDate(when.getDate()+1);rest=rest.replace(h[0],' ')}
   const words=rest.trim().split(/\s+/).filter(Boolean).map(w=>ABREV[w.toLowerCase()]||w);
   if(!words.length)return {err:'Falta el pendiente'};
+  if(words.length===1&&PAQUETES[words[0].toLowerCase()])return {b:b.n,paquete:words[0].toLowerCase(),urg,when};
   if(tipo==='hacer'&&ESTUDIOS.has(words[0]))tipo='estudio';
   let t=words.join(' ');t=t.charAt(0).toUpperCase()+t.slice(1);
   const r={b:b.n,t,when:when||rel(60),urg,who:b.resp,tipo,done:false};
@@ -391,6 +425,7 @@ document.addEventListener('click',e=>{
   if(el=g('[data-ck]')){const t=tasks.find(x=>x.id==el.dataset.ck);advance(t);const open=openBed;render();if(open)bedSheet(open);return}
   if(el=g('[data-bed]')){bedSheet(el.dataset.bed);return}
   if(el=g('[data-tag]')){const b=bedOf(openBed);const k=el.dataset.tag;b.tags=b.tags.includes(k)?b.tags.filter(x=>x!==k):[...b.tags,k];if(!b.tags.length)b.tags=['Estable'];if(k!=='Estable'&&b.tags.length>1)b.tags=b.tags.filter(x=>x!=='Estable');bedSheet(b.n);render();return}
+  if(el=g('[data-pq]')){const it=crearPaquete(openBed,el.dataset.pq,{});toast(`📦 Paquete ${PAQUETES[el.dataset.pq].nombre}: ${it.length} pendientes`);bedSheet(openBed);render();return}
   if(el=g('[data-m]')){document.querySelectorAll('#mseg button').forEach(b=>b.classList.toggle('on',b===el));machote(el.dataset.m);return}
   if(g('#copy')){navigator.clipboard&&navigator.clipboard.writeText($('#mout').dataset.txt);toast('Nota copiada');return}
   if(g('#sx')||e.target.id==='sheet'){closeSheet();return}
@@ -406,11 +441,13 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='qf'){
     const inp=$('#qi');const r=parseQuick(inp.value);if(!r)return;
     if(r.err){toast(r.err);return}
+    if(r.paquete){const it=crearPaquete(r.b,r.paquete,{urg:r.urg,when:r.when||undefined});inp.value='';toast(`📦 ${r.b}: paquete ${PAQUETES[r.paquete].nombre} · ${it.length} pendientes`);render();return}
     tasks.push({id:nextId++,...r});inp.value='';
     const tipoTxt=r.tipo==='estudio'?'🧪 estudio':r.tipo==='esperando'?'⏳ esperando':'pendiente';
     toast(`${r.b}: ${r.t} · ${fmt(r.when)} · ${tipoTxt}${r.urg?' · ★ urgente':''}`);render();
   }
 });
+seedPaquetes();
 render();
 </script>
 </body>
